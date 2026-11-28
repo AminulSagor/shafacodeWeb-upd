@@ -72,10 +72,10 @@ const readAll = unstable_cache(
       .map((doc) => toPost(doc.data()))
       .filter((p): p is Post => p !== null)
       .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
-      .map((p, i) => {
+      .map((p, i, list) => {
         // A missing cover gets a local stand-in; a stored one gets it as a fallback.
-        const fallback = fallbackImage(i);
-        return { ...p, cover: p.cover ? { ...p.cover, fallback } : { src: fallback, alt: '' } };
+        const fallback = fallbackImage(p.slug, [], i > 0 ? fallbackImage(list[i - 1].slug) : undefined);
+        return { ...p, cover: p.cover ? { ...p.cover, fallback } : { src: fallback, alt: '', standIn: true } };
       });
   },
   ['posts:all'],

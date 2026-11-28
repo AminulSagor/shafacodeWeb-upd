@@ -9,7 +9,7 @@ export type Post = {
   /** Markdown */
   content: string;
   category: string;
-  cover: { src: string; alt: string; /** Local stand-in if `src` fails to load */ fallback?: string } | null;
+  cover: { src: string; alt: string; /** Local stand-in if `src` fails to load */ fallback?: string; /** `src` itself is a stand-in (no real cover) */ standIn?: boolean } | null;
   author: Author;
   publishedAt: string; // ISO
   updatedAt: string; // ISO

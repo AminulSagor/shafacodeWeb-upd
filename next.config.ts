@@ -2,6 +2,19 @@ import type { NextConfig } from 'next';
 
 const LEGACY_SUPABASE = 'https://ocectkchrhtbvthhwbtc.supabase.co';
 
+/** Public storage of the configured project and the original one; a malformed env value is skipped, never fatal. */
+function supabaseImagePatterns() {
+  const origins = new Set<string>();
+  for (const raw of [process.env.NEXT_PUBLIC_SUPABASE_URL, LEGACY_SUPABASE]) {
+    try {
+      if (raw?.trim()) origins.add(new URL(raw.trim()).origin);
+    } catch {
+      console.warn('Ignoring an invalid NEXT_PUBLIC_SUPABASE_URL for images');
+    }
+  }
+  return [...origins].map((origin) => new URL(`${origin}/storage/v1/object/public/**`));
+}
+
 const securityHeaders = [
   { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
@@ -30,9 +43,7 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   images: {
     // The configured project, plus the original one that older documents link to by full URL.
-    remotePatterns: [...new Set([process.env.NEXT_PUBLIC_SUPABASE_URL?.trim(), LEGACY_SUPABASE].filter(Boolean))].map(
-      (base) => new URL(`${String(base).replace(/\/+$/, '')}/storage/v1/object/public/**`)
-    ),
+    remotePatterns: supabaseImagePatterns(),
     formats: ['image/avif', 'image/webp'],
   },
   async headers() {

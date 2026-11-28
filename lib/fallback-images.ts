@@ -24,8 +24,17 @@ const BY_SERVICE: Record<string, string> = {
   'iot-embedded-systems': '/images/blog/business-automation.jpg',
 };
 
-/** A stand-in image: by service when one matches, otherwise rotating by position so neighbours differ. */
-export function fallbackImage(index: number, services: readonly string[] = []) {
-  for (const s of services) if (BY_SERVICE[s]) return BY_SERVICE[s];
-  return POOL[((index % POOL.length) + POOL.length) % POOL.length];
+const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+
+/**
+ * A stand-in image for an item, stable across publishes: by service when one
+ * matches, otherwise picked from the pool by the item's key. `avoid` (the
+ * previous item's image) keeps neighbours in a list from repeating.
+ */
+export function fallbackImage(key: string, services: readonly string[] = [], avoid?: string) {
+  const byService = services.map((s) => BY_SERVICE[s]).find(Boolean);
+  if (byService && byService !== avoid) return byService;
+  let i = hash(key) % POOL.length;
+  if (POOL[i] === avoid) i = (i + 1) % POOL.length;
+  return POOL[i];
 }

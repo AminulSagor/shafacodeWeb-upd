@@ -13,6 +13,9 @@ import { publicMediaUrl } from '@/lib/media';
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
 const strArr = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
 
+/** Slug of a legacy case study (no stored slug): title plus the id prefix; just the id prefix for titles with no Latin letters. */
+export const legacySlug = (title: string, id: string) => [slugify(title), id.slice(0, 6).toLowerCase()].filter(Boolean).join('-');
+
 export const slugify = (s: string) =>
   s
     .toLowerCase()
@@ -47,7 +50,7 @@ function toCaseStudy(id: string, d: DocumentData): CaseStudy | null {
     : null;
   const description = str(d.description) || str(d.summary);
   return {
-    slug: legacy ? `${slugify(title)}-${id.slice(0, 6).toLowerCase()}` : str(d.slug),
+    slug: legacy ? legacySlug(title, id) : str(d.slug),
     client: str(d.client),
     title,
     summary: str(d.summary) || (description.length > 180 ? `${description.slice(0, 177).trimEnd()}…` : description),
@@ -99,10 +102,11 @@ const readAll = unstable_cache(
       .sort((a, b) => Number(b.data().isFeatured === true) - Number(a.data().isFeatured === true) || time(b.data()) - time(a.data()))
       .map((doc) => toCaseStudy(doc.id, doc.data()))
       .filter((x): x is CaseStudy => x !== null)
-      .map((c, i) => {
+      .map((c, i, list) => {
         // Legacy entries have no cover: a local stand-in by service. Stored covers keep it as a fallback.
-        const fallback = fallbackImage(i, c.services);
-        return { ...c, cover: c.cover ? { ...c.cover, fallback } : { src: fallback, alt: '', width: 1264, height: 848 } };
+        const previous = i > 0 ? fallbackImage(list[i - 1].slug, list[i - 1].services) : undefined;
+        const fallback = fallbackImage(c.slug, c.services, previous);
+        return { ...c, cover: c.cover ? { ...c.cover, fallback } : { src: fallback, alt: '', width: 1264, height: 848, standIn: true } };
       });
   },
   ['case-studies:all'],

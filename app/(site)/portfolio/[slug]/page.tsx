@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: caseStudyHref(item.slug),
     canonical: item.seo?.canonicalUrl,
     noIndex: item.seo?.noIndex,
-    image: item.cover?.src,
+    image: item.cover?.standIn ? undefined : item.cover?.src,
     type: 'article',
   });
 }
@@ -69,7 +69,7 @@ export default async function CaseStudyPage({ params }: Props) {
     name: item.title,
     description: item.lede ?? item.summary,
     url: absoluteUrl(caseStudyHref(item.slug)),
-    image: item.cover ? absoluteUrl(item.cover.src) : undefined,
+    image: item.cover && !item.cover.standIn ? absoluteUrl(item.cover.src) : undefined,
     creator: { '@type': 'Organization', name: site.name, url: site.url },
     about: item.client ? { '@type': 'Organization', name: item.client } : undefined,
   };

@@ -9,7 +9,7 @@ import { adminAction, type ActionResult } from '@/lib/admin/action';
 import { prepareUsage } from '@/lib/admin/media-usage';
 import { slugTaken, nextPreviousSlugs } from '@/lib/admin/slugs';
 import { db } from '@/lib/admin/source';
-import { slugify } from '@/lib/data/case-studies';
+import { legacySlug } from '@/lib/data/case-studies';
 import { categoryForService, caseStudySchema, type CaseStudyInput } from '@/lib/schemas/admin/case-study';
 import { dhakaDate, issuesToFields } from '@/lib/schemas/admin/common';
 
@@ -40,7 +40,7 @@ export async function saveCaseStudy(rawId: string | null, input: CaseStudyInput)
 
       const wasLive = before && (before.status === 'published' || !before.status || ['delivered', 'in-progress', 'ongoing'].includes(before.status));
       // Legacy documents had no slug: their live URL was built from the title and id.
-      const liveSlug = before ? String(before.slug || `${slugify(String(before.title ?? ''))}-${ref.id.slice(0, 6).toLowerCase()}`) : null;
+      const liveSlug = before ? String(before.slug || legacySlug(String(before.title ?? ''), ref.id)) : null;
       const publishedAt =
         d.status === 'scheduled' || (d.status === 'published' && scheduled)
           ? Timestamp.fromDate(scheduled ?? new Date())

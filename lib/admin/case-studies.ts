@@ -6,6 +6,7 @@ import type { DocumentData } from 'firebase-admin/firestore';
 import { fallbackCaseStudies } from '@/content/case-studies';
 import { serviceSlugs } from '@/content/services';
 import { requireAdmin } from '@/lib/auth';
+import { legacySlug } from '@/lib/data/case-studies';
 import { publicMediaUrl } from '@/lib/media';
 import type { CaseStudyInput } from '@/lib/schemas/admin/case-study';
 import { db, demoMode, iso, live, str, strs, publishStatusOf } from './source';
@@ -26,15 +27,6 @@ export type CaseStudyRow = {
 };
 
 export type CaseStudyEdit = CaseStudyInput & { id: string; createdAt: string; updatedAt: string; publishedAtIso: string };
-
-const slugify = (s: string) =>
-  s
-    .toLowerCase()
-    .normalize('NFKD')
-    .replace(/[^\w\s-]/g, '')
-    .trim()
-    .replace(/[\s_-]+/g, '-')
-    .slice(0, 80);
 
 const status = publishStatusOf;
 
@@ -79,7 +71,7 @@ function toEdit(id: string, d: DocumentData): CaseStudyEdit {
     cover: ref(d.cover),
     gallery: Array.isArray(d.gallery) ? d.gallery.map(ref).filter((g): g is NonNullable<typeof g> => !!g) : [],
     // Legacy documents have no slug: keep the one the site already serves them at.
-    slug: str(d.slug) || `${slugify(str(d.title))}-${id.slice(0, 6).toLowerCase()}`,
+    slug: str(d.slug) || legacySlug(str(d.title), id),
     seo: {
       metaTitle: str(d.seo?.metaTitle),
       metaDescription: str(d.seo?.metaDescription),

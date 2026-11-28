@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: postHref(post.slug),
     canonical: post.seo?.canonicalUrl,
     noIndex: post.seo?.noIndex,
-    image: post.cover?.src,
+    image: post.cover?.standIn ? undefined : post.cover?.src,
     type: 'article',
   });
 }
@@ -64,7 +64,7 @@ export default async function ArticlePage({ params }: Props) {
     '@type': 'BlogPosting',
     headline: post.title,
     description: post.excerpt || undefined,
-    image: post.cover ? absoluteUrl(post.cover.src) : undefined,
+    image: post.cover && !post.cover.standIn ? absoluteUrl(post.cover.src) : undefined,
     datePublished: post.publishedAt,
     dateModified: post.updatedAt,
     author: { '@type': 'Person', name: post.author.name, jobTitle: post.author.role },
