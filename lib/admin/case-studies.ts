@@ -78,7 +78,8 @@ function toEdit(id: string, d: DocumentData): CaseStudyEdit {
     results: Array.isArray(d.results) ? d.results.map((r: Record<string, unknown>) => ({ value: str(r?.value), label: str(r?.label) })).slice(0, 3) : [],
     cover: ref(d.cover),
     gallery: Array.isArray(d.gallery) ? d.gallery.map(ref).filter((g): g is NonNullable<typeof g> => !!g) : [],
-    slug: str(d.slug) || slugify(str(d.title)),
+    // Legacy documents have no slug: keep the one the site already serves them at.
+    slug: str(d.slug) || `${slugify(str(d.title))}-${id.slice(0, 6).toLowerCase()}`,
     seo: {
       metaTitle: str(d.seo?.metaTitle),
       metaDescription: str(d.seo?.metaDescription),

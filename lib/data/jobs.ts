@@ -62,7 +62,17 @@ function toJob(d: DocumentData): Job | null {
     workMode: workMode ? workMode.replace(/^\w/, (c) => c.toUpperCase()) : location || 'Remote',
     location: location || undefined,
     salary: salary(d),
-    summary: str(d.summary) || description.replace(/[#*_>`-]/g, '').trim().split('\n').find(Boolean)?.slice(0, 200) || '',
+    summary:
+      str(d.summary) ||
+      // First paragraph line of the description, skipping headings.
+      description
+        .split('\n')
+        .find((l) => l.trim() && !/^\s*#/.test(l))
+        ?.replace(/[#*_>`]/g, '')
+        .replace(/^\s*[-+]\s+/, '')
+        .trim()
+        .slice(0, 200) ||
+      '',
     description,
     // No "now" fallback: a moving datePosted reads as freshness spam to Google.
     postedAt: toIso(d.datePosted ?? d.createdAt),
