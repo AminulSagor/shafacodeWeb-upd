@@ -39,7 +39,6 @@ export function ClientLogos() {
         <button
           type="button"
           onClick={() => setPaused((p) => !p)}
-          aria-pressed={paused}
           aria-label={paused ? 'Play the client names' : 'Pause the client names'}
           className="grid size-9 cursor-pointer place-items-center rounded-full border border-line-subtle text-icon hover:text-icon-strong focus-visible:focus-ring motion-reduce:hidden"
         >

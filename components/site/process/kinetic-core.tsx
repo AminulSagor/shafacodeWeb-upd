@@ -64,7 +64,7 @@ export function KineticCore() {
     const n = ANCHORS.length;
     const pull = new Array<number>(n).fill(0);
     const energy = new Array<number>(n).fill(0);
-    const thick = new Array<number>(n).fill(1);
+    const grip = new Array<number>(n).fill(0); // 0 at rest, 1 gripping (eased)
     const last = nodes.map((v) => ({ x: v.x.get(), y: v.y.get() }));
     let lastHub = { x: hub.x.get(), y: hub.y.get() };
     let t = 0;
@@ -99,14 +99,14 @@ export function KineticCore() {
           target = Math.max(0, 1 - d / REACH);
         }
         pull[i] += (target - pull[i]) * Math.min(1, dt * 5);
-        const grip = L.active === i;
-        thick[i] += ((grip ? 1.45 : 1) - thick[i]) * Math.min(1, dt * 8);
+        grip[i] += ((L.active === i ? 1 : 0) - grip[i]) * Math.min(1, dt * 8);
+        const g = grip[i];
 
         const shape = legShape(h, anchor, {
           t,
           phase: LEG_PHASES[i],
-          amp: LEG_AMP * (grip ? 0.55 : 1) * (1 + energy[i] * 2.4),
-          thick: thick[i],
+          amp: LEG_AMP * (1 - 0.45 * g) * (1 + energy[i] * 2.4),
+          thick: 1 + 0.45 * g,
           reach: L.pointer,
           pull: pull[i],
         });
@@ -115,11 +115,11 @@ export function KineticCore() {
         shape.suckers.forEach((s, k) => {
           const c = suckers.current[i][k];
           if (!c) return;
-          // Gripping: a pulse runs down the suckers toward the card.
-          const pulse = grip ? 1 + 0.45 * Math.max(0, Math.sin(now / 140 - k * 0.9)) : 1;
+          // Gripping: a pulse runs down the suckers toward the card (frozen while paused).
+          const pulse = 1 + 0.45 * g * Math.max(0, Math.sin(t * 7 - k * 0.9));
           c.setAttribute('cx', s.x.toFixed(1));
           c.setAttribute('cy', s.y.toFixed(1));
-          c.setAttribute('r', (s.r * pulse * (0.85 + 0.15 * thick[i])).toFixed(2));
+          c.setAttribute('r', (s.r * pulse * (1 + 0.07 * g)).toFixed(2));
         });
       }
     };
@@ -143,7 +143,10 @@ export function KineticCore() {
     document.addEventListener('visibilitychange', onVisibility);
 
     const onMove = (e: PointerEvent) => {
+      // Mouse and pen only: a finger has no hover, so a tap would pin the reach.
+      if (e.pointerType === 'touch') return;
       const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
       live.current.pointer = { x: ((e.clientX - r.left) / r.width) * BOX.w, y: ((e.clientY - r.top) / r.height) * BOX.h };
     };
     const onLeave = () => (live.current.pointer = null);
@@ -273,7 +276,6 @@ export function KineticCore() {
         <DragHint label="Drag any stage" />
         <button
           type="button"
-          aria-pressed={paused}
           onClick={() => setPaused((p) => !p)}
           className="absolute right-4 bottom-4.5 flex h-8.5 items-center gap-2 rounded-full border border-line bg-canvas px-3.5 type-mono-xs text-fg-muted transition-colors duration-(--duration-base) hover:text-fg focus-visible:focus-ring"
         >
