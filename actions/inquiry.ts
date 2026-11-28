@@ -44,6 +44,7 @@ export async function submitInquiry(input: InquiryInput): Promise<FormResult> {
     timeline: d.timeline || '',
     message: d.message,
     attachmentPaths: d.attachments.flatMap((a) => ('path' in a ? [a.path] : [])),
+    attachmentNames: d.attachments.flatMap((a) => ('path' in a ? [a.name.slice(0, 200)] : [])),
     attachmentUrls: d.attachments.flatMap((a) => ('url' in a ? [a.url] : [])),
     source: d.source,
     estimate: d.estimate || '',

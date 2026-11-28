@@ -46,7 +46,8 @@ export function relativeTime(isoDate: string, now = Date.now()) {
     if (day === dhakaDay(now + 86_400_000)) return `Tomorrow ${timeFmt.format(t)}`;
     return dateTimeFmt.format(t);
   }
-  if (h < 1) return `${Math.max(1, Math.round(diff / 60_000))}m ago`;
+  if (diff < 60_000) return 'Just now';
+  if (h < 1) return `${Math.round(diff / 60_000)}m ago`;
   if (h < 24) return `${Math.round(h)}h ago`;
   if (h < 48) return 'Yesterday';
   if (h < 24 * 6) return new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: tz }).format(t);

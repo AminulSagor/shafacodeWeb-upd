@@ -80,7 +80,7 @@ export default async function InquiriesPage({ searchParams }: { searchParams: Pr
     ? await Promise.all([
         listNotes('contact', selected.id),
         Promise.all(
-          selected.attachments.map(async (a) => ({ label: a.label, href: a.path ? await signedDownloadUrl('attachment', a.path) : a.url ?? null }))
+          selected.attachments.map(async (a) => ({ label: a.label, href: a.path ? await signedDownloadUrl('attachment', a.path, a.label) : a.url ?? null }))
         ),
       ])
     : [[], []];
