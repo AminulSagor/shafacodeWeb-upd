@@ -534,6 +534,7 @@ h1, h2, h3, h4 {
 .mobile-menu[data-state='closing'] .mobile-menu-line > span { transform: translateY(-105%); transition: transform 360ms var(--ease-in-out); }
 .mobile-menu[data-state='open'] .mobile-menu-foot { animation: menu-foot-in 700ms var(--ease-out) 420ms both; }
 .mobile-menu-foot { padding-bottom: max(--spacing(6), env(safe-area-inset-bottom)); }
+.mobile-menu[data-state='closing'] .mobile-menu-foot { opacity: 0; transition: opacity 200ms ease; }
 @keyframes menu-curtain-in { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
 @keyframes menu-curtain-out { from { clip-path: inset(0); } to { clip-path: inset(0 0 100% 0); } }
 @keyframes menu-line-in { from { transform: translateY(105%); } to { transform: none; } }

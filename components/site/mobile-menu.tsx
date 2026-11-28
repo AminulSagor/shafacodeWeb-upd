@@ -34,46 +34,61 @@ export function MobileMenu({ pathname }: { pathname: string }) {
   const [servicesOpen, setServicesOpen] = React.useState(pathname.startsWith('/services'));
   const trigger = React.useRef<HTMLButtonElement>(null);
   const panel = React.useRef<HTMLDivElement>(null);
-  const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
+  /** Whether focus goes back to the menu button once the menu is gone. */
+  const restore = React.useRef(true);
   const mounted = React.useSyncExternalStore(
     () => () => {},
     () => true,
     () => false
   );
 
-  const open = () => {
-    clearTimeout(timer.current);
-    setState('open');
-  };
+  const open = () => setState('open');
   const close = React.useCallback((restoreFocus = true) => {
+    restore.current = restoreFocus;
     setState((s) => (s === 'open' ? 'closing' : s));
-    clearTimeout(timer.current);
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    timer.current = setTimeout(() => setState('closed'), reduce ? 0 : CLOSE_MS);
-    if (restoreFocus) trigger.current?.focus({ preventScroll: true });
   }, []);
 
   // Close when the route changes (a link inside was followed).
   const [lastPath, setLastPath] = React.useState(pathname);
   if (pathname !== lastPath) {
     setLastPath(pathname);
-    if (state === 'open') setState('closing');
+    if (state === 'open') setState('closing'); // the link click already chose where focus goes
   }
+  // One place ends the closing animation (instantly under reduced motion).
   React.useEffect(() => {
     if (state !== 'closing') return;
-    const t = setTimeout(() => setState('closed'), CLOSE_MS);
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const t = setTimeout(() => setState('closed'), reduce ? 0 : CLOSE_MS);
     return () => clearTimeout(t);
   }, [state]);
 
-  // Scroll lock and focus handling while the menu is visible.
+  // While visible: lock page scroll, make the page behind inert, and close at
+  // once if the window grows to desktop width (the menu is hidden there).
   const visible = state !== 'closed';
   React.useEffect(() => {
     if (!visible) return;
+    const button = trigger.current;
     const html = document.documentElement;
-    const prev = html.style.overflow;
+    const prevOverflow = html.style.overflow;
     html.style.overflow = 'hidden';
+    const others = [...document.body.children].filter(
+      (c): c is HTMLElement => c instanceof HTMLElement && c !== panel.current && !c.inert
+    );
+    others.forEach((c) => (c.inert = true));
+    const wide = window.matchMedia('(min-width: 80rem)');
+    const onWide = () => {
+      if (!wide.matches) return;
+      restore.current = false;
+      setState('closed');
+    };
+    wide.addEventListener('change', onWide);
     return () => {
-      html.style.overflow = prev;
+      wide.removeEventListener('change', onWide);
+      others.forEach((c) => (c.inert = false));
+      html.style.overflow = prevOverflow;
+      // The page is interactive again: now focus can return to the button.
+      if (restore.current) button?.focus({ preventScroll: true });
+      restore.current = true;
     };
   }, [visible]);
 
@@ -88,14 +103,17 @@ export function MobileMenu({ pathname }: { pathname: string }) {
         return;
       }
       if (e.key !== 'Tab' || !el) return;
-      const f = [...el.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')].filter((x) => x.offsetParent !== null);
+      const f = [...el.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')].filter(
+        (x) => x.offsetParent !== null && x.tabIndex >= 0
+      );
       if (!f.length) return;
       const first = f[0];
       const last = f[f.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
+      const inside = el.contains(document.activeElement);
+      if (e.shiftKey && (!inside || document.activeElement === first)) {
         e.preventDefault();
         last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
+      } else if (!e.shiftKey && (!inside || document.activeElement === last)) {
         e.preventDefault();
         first.focus();
       }
@@ -104,10 +122,10 @@ export function MobileMenu({ pathname }: { pathname: string }) {
     return () => document.removeEventListener('keydown', onKey);
   }, [state, close]);
 
-  React.useEffect(() => () => clearTimeout(timer.current), []);
-
   const current = (href: string) => (pathname === href || pathname.startsWith(`${href}/`) ? 'page' : undefined);
-  const follow = () => close(false);
+  // Following a link to another page lets that page take focus; a link to the
+  // page already open just closes the menu and returns focus to the button.
+  const follow = (e: React.MouseEvent<HTMLAnchorElement>) => close(new URL(e.currentTarget.href).pathname === pathname);
 
   const menu = (
     <div
@@ -139,7 +157,7 @@ export function MobileMenu({ pathname }: { pathname: string }) {
               onClick={() => setServicesOpen((o) => !o)}
               className="group flex w-full cursor-pointer items-center gap-4 py-3 text-left focus-visible:focus-ring"
             >
-              <span className="w-6 type-mono-xs text-fg-brand tabular">01</span>
+              <span aria-hidden className="w-6 type-mono-xs text-fg-brand tabular">01</span>
               <span className="mobile-menu-line flex-1 overflow-hidden">
                 <span className={cn('block type-h1 transition-colors', pathname.startsWith('/services') ? 'text-fg-brand' : 'text-fg')}>Services</span>
               </span>
@@ -184,7 +202,7 @@ export function MobileMenu({ pathname }: { pathname: string }) {
                 aria-current={current(item.href)}
                 className="group flex items-center gap-4 py-3 focus-visible:focus-ring"
               >
-                <span className="w-6 type-mono-xs text-fg-brand tabular">{String(i + 2).padStart(2, '0')}</span>
+                <span aria-hidden className="w-6 type-mono-xs text-fg-brand tabular">{String(i + 2).padStart(2, '0')}</span>
                 <span className="mobile-menu-line flex-1 overflow-hidden">
                   <span className="block type-h1 text-fg transition duration-(--duration-base) group-hover:translate-x-2 group-aria-[current=page]:text-fg-brand">
                     {item.label}
