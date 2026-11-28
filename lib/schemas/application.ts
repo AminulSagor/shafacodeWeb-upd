@@ -11,13 +11,31 @@ export const experienceLabels: Record<(typeof experienceRanges)[number], string>
   '8+': '8 years or more',
 };
 
-const optionalUrl = z
-  .string()
-  .trim()
-  .max(300)
-  .transform((v) => (v && !/^https?:\/\//i.test(v) ? `https://${v}` : v))
-  .pipe(z.union([z.literal(''), z.url({ message: 'Enter a valid link.' })]))
-  .optional();
+/** A link with a real host name ("https://testdev" is not one). */
+const hasDomain = (v: string) => {
+  if (!v) return true;
+  try {
+    return new URL(v).hostname.includes('.');
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Optional link; adds https:// when missing. With `profile`, a bare handle
+ * ("testdev" or "@testdev") becomes that site's profile URL.
+ */
+const optionalUrl = (profile?: string) =>
+  z
+    .string()
+    .trim()
+    .max(300)
+    .transform((v) => {
+      if (profile && /^@?[\w-]{1,100}$/.test(v)) return `https://${profile}${v.replace(/^@/, '')}`;
+      return v && !/^https?:\/\//i.test(v) ? `https://${v}` : v;
+    })
+    .pipe(z.union([z.literal(''), z.url({ message: 'Enter a valid link.' }).refine(hasDomain, 'Enter a valid link.')]))
+    .optional();
 
 const uploaded = uploadedFile;
 
@@ -28,9 +46,9 @@ export const applicationSchema = z.object({
   email: emailField(),
   phone: z.string().trim().max(40).optional(),
   location: z.string().trim().max(120).optional(),
-  portfolioUrl: optionalUrl,
-  linkedinUrl: optionalUrl,
-  githubUrl: optionalUrl,
+  portfolioUrl: optionalUrl(),
+  linkedinUrl: optionalUrl('www.linkedin.com/in/'),
+  githubUrl: optionalUrl('github.com/'),
   experienceRange: z.enum(experienceRanges, { message: 'Choose your years of experience.' }),
   primaryFramework: z.string().trim().max(80).optional(),
   whyUs: z.string().trim().max(500, 'Keep it under 500 characters.').optional(),
