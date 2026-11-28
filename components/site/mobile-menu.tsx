@@ -1,10 +1,9 @@
 'use client';
 
 import * as React from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
-import * as Dialog from '@radix-ui/react-dialog';
-import * as Collapsible from '@radix-ui/react-collapsible';
-import { ArrowRight, Mail, Menu, MessageCircle, Minus, Phone, Plus, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Mail, Menu, MessageCircle, Phone, Plus, X } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -13,138 +12,233 @@ import { Logo } from '@/components/site/logo';
 import { mainNav, site } from '@/content/site';
 import { serviceHref, services } from '@/content/services';
 
-const rowClass =
-  'flex min-h-14 w-full items-center justify-between border-b border-line-subtle py-4 type-h5 text-fg focus-visible:focus-ring aria-[current=page]:text-fg-brand';
+type State = 'closed' | 'open' | 'closing';
+const CLOSE_MS = 520;
+
+const items = [...mainNav, { label: 'Contact', href: '/contact' }];
 
 /**
- * Full-height sheet from the right: logo, close button, services as an
- * accordion, CTA pinned at the bottom with call, WhatsApp and email.
- * Figma: Mobile Menu 16:2678, overlay 66:18779
+ * Full-screen menu below 1280px. A curtain drops over the page, then big
+ * numbered links rise in one after another; Services opens a compact list.
+ *
+ * Scroll: the page is locked with `overflow: hidden` on <html> only (no body
+ * padding, no position change), so the page never jumps on open or close and
+ * the scroll position is exactly where it was. The menu scrolls on its own
+ * with overscroll contained, so a swipe never reaches the page behind.
+ * Focus moves into the menu, Tab stays inside, Escape closes, and focus
+ * returns to the menu button without scrolling.
+ * Figma: Mobile Menu 16:2678
  */
 export function MobileMenu({ pathname }: { pathname: string }) {
-  const [open, setOpen] = React.useState(false);
+  const [state, setState] = React.useState<State>('closed');
   const [servicesOpen, setServicesOpen] = React.useState(pathname.startsWith('/services'));
+  const trigger = React.useRef<HTMLButtonElement>(null);
+  const panel = React.useRef<HTMLDivElement>(null);
+  const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
+  const mounted = React.useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
+
+  const open = () => {
+    clearTimeout(timer.current);
+    setState('open');
+  };
+  const close = React.useCallback((restoreFocus = true) => {
+    setState((s) => (s === 'open' ? 'closing' : s));
+    clearTimeout(timer.current);
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    timer.current = setTimeout(() => setState('closed'), reduce ? 0 : CLOSE_MS);
+    if (restoreFocus) trigger.current?.focus({ preventScroll: true });
+  }, []);
 
   // Close when the route changes (a link inside was followed).
   const [lastPath, setLastPath] = React.useState(pathname);
   if (pathname !== lastPath) {
     setLastPath(pathname);
-    if (open) setOpen(false);
+    if (state === 'open') setState('closing');
   }
+  React.useEffect(() => {
+    if (state !== 'closing') return;
+    const t = setTimeout(() => setState('closed'), CLOSE_MS);
+    return () => clearTimeout(t);
+  }, [state]);
 
-  const current = (href: string) =>
-    pathname === href || pathname.startsWith(`${href}/`) ? 'page' : undefined;
+  // Scroll lock and focus handling while the menu is visible.
+  const visible = state !== 'closed';
+  React.useEffect(() => {
+    if (!visible) return;
+    const html = document.documentElement;
+    const prev = html.style.overflow;
+    html.style.overflow = 'hidden';
+    return () => {
+      html.style.overflow = prev;
+    };
+  }, [visible]);
 
-  return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger asChild>
-        <IconButton aria-label="Open menu" size="md" className="xl:hidden">
-          <Menu aria-hidden />
+  React.useEffect(() => {
+    if (state !== 'open') return;
+    const el = panel.current;
+    el?.querySelector<HTMLElement>('[data-autofocus]')?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        close();
+        return;
+      }
+      if (e.key !== 'Tab' || !el) return;
+      const f = [...el.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')].filter((x) => x.offsetParent !== null);
+      if (!f.length) return;
+      const first = f[0];
+      const last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [state, close]);
+
+  React.useEffect(() => () => clearTimeout(timer.current), []);
+
+  const current = (href: string) => (pathname === href || pathname.startsWith(`${href}/`) ? 'page' : undefined);
+  const follow = () => close(false);
+
+  const menu = (
+    <div
+      ref={panel}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Menu"
+      data-state={state}
+      className="mobile-menu fixed inset-0 z-60 flex flex-col bg-canvas xl:hidden"
+    >
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-2/3 bg-glow opacity-20" />
+      <div className="flex h-nav shrink-0 items-center justify-between border-b border-line-subtle px-page">
+        <Link href="/" onClick={follow} className="rounded-sm focus-visible:focus-ring">
+          <Logo />
+        </Link>
+        <IconButton aria-label="Close menu" size="md" onClick={() => close()}>
+          <X aria-hidden />
         </IconButton>
-      </Dialog.Trigger>
-      <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-scrim data-[state=closed]:animate-out data-[state=closed]:fade-out data-[state=open]:animate-in data-[state=open]:fade-in xl:hidden" />
-        <Dialog.Content
-          className={cn(
-            'fixed inset-y-0 right-0 z-50 flex w-full flex-col bg-canvas md:max-w-105 md:border-l md:border-line-subtle xl:hidden',
-            'data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right data-[state=open]:animate-in data-[state=open]:slide-in-from-right',
-            'duration-(--duration-base) ease-out'
-          )}
-          aria-describedby={undefined}
-        >
-          <div className="flex h-nav shrink-0 items-center justify-between border-b border-line-subtle px-page">
-            <Link href="/" onClick={() => setOpen(false)} className="rounded-sm focus-visible:focus-ring">
-              <Logo />
-            </Link>
-            <Dialog.Title className="sr-only">Menu</Dialog.Title>
-            <Dialog.Close asChild>
-              <IconButton aria-label="Close menu">
-                <X aria-hidden />
-              </IconButton>
-            </Dialog.Close>
-          </div>
+      </div>
 
-          <nav aria-label="Mobile" className="flex-1 overflow-y-auto px-page pt-2 pb-6">
-            <Collapsible.Root open={servicesOpen} onOpenChange={setServicesOpen}>
-              <Collapsible.Trigger className={cn(rowClass, 'cursor-pointer')}>
-                Services
-                {servicesOpen ? (
-                  <Minus className="size-5 text-icon" aria-hidden />
-                ) : (
-                  <Plus className="size-5 text-icon" aria-hidden />
-                )}
-              </Collapsible.Trigger>
-              <Collapsible.Content className="overflow-hidden border-b border-line-subtle data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
-                <ul className="flex flex-col py-2">
-                  <li>
-                    <Link
-                      href="/services"
-                      onClick={() => setOpen(false)}
-                      aria-current={pathname === '/services' ? 'page' : undefined}
-                      className="flex min-h-11 items-center type-label text-fg-muted focus-visible:focus-ring aria-[current=page]:text-fg-brand"
-                    >
-                      All services
-                    </Link>
-                  </li>
-                  {services.map((s) => (
-                    <li key={s.slug}>
-                      <Link
-                        href={serviceHref(s.slug)}
-                        onClick={() => setOpen(false)}
-                        aria-current={current(serviceHref(s.slug))}
-                        className="flex min-h-11 items-center gap-3 type-label text-fg-muted focus-visible:focus-ring aria-[current=page]:text-fg-brand"
-                      >
-                        <s.icon className="size-4.5 text-icon-brand" strokeWidth={1.75} aria-hidden />
-                        {s.title}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </Collapsible.Content>
-            </Collapsible.Root>
-            <ul>
-              {[...mainNav, { label: 'Contact', href: '/contact' }].map((item) => (
-                <li key={item.href}>
+      <nav aria-label="Mobile" className="flex-1 overflow-y-auto overscroll-contain px-page pt-4 pb-8">
+        <ol className="flex flex-col">
+          <li className="mobile-menu-item border-b border-line-subtle" style={{ '--i': 0 } as React.CSSProperties}>
+            <button
+              type="button"
+              data-autofocus
+              aria-expanded={servicesOpen}
+              aria-controls="mobile-services"
+              onClick={() => setServicesOpen((o) => !o)}
+              className="group flex w-full cursor-pointer items-center gap-4 py-3 text-left focus-visible:focus-ring"
+            >
+              <span className="w-6 type-mono-xs text-fg-brand tabular">01</span>
+              <span className="mobile-menu-line flex-1 overflow-hidden">
+                <span className={cn('block type-h1 transition-colors', pathname.startsWith('/services') ? 'text-fg-brand' : 'text-fg')}>Services</span>
+              </span>
+              <Plus
+                aria-hidden
+                className={cn('size-6 text-icon-brand transition-transform duration-(--duration-base)', servicesOpen && 'rotate-45')}
+              />
+            </button>
+            <div id="mobile-services" hidden={!servicesOpen} className="pb-4 pl-10">
+              <ul className="grid gap-1 sm:grid-cols-2">
+                <li>
                   <Link
-                    href={item.href}
-                    onClick={() => setOpen(false)}
-                    aria-current={current(item.href)}
-                    className={rowClass}
+                    href="/services"
+                    onClick={follow}
+                    aria-current={pathname === '/services' ? 'page' : undefined}
+                    className="flex min-h-11 items-center gap-2 type-label text-fg focus-visible:focus-ring aria-[current=page]:text-fg-brand"
                   >
-                    {item.label}
+                    All services <ArrowUpRight className="size-4 text-icon-brand" aria-hidden />
                   </Link>
                 </li>
-              ))}
-            </ul>
-          </nav>
-
-          <div className="shrink-0 border-t border-line-subtle px-page pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-            <Button asChild size="lg" className="w-full">
-              <Link href="/contact?type=project" onClick={() => setOpen(false)}>
-                Start a project
-                <ArrowRight aria-hidden />
+                {services.map((s) => (
+                  <li key={s.slug}>
+                    <Link
+                      href={serviceHref(s.slug)}
+                      onClick={follow}
+                      aria-current={current(serviceHref(s.slug))}
+                      className="flex min-h-11 items-center gap-3 type-label text-fg-muted focus-visible:focus-ring aria-[current=page]:text-fg-brand"
+                    >
+                      <s.icon className="size-4.5 shrink-0 text-icon-brand" strokeWidth={1.75} aria-hidden />
+                      {s.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </li>
+          {items.map((item, i) => (
+            <li key={item.href} className="mobile-menu-item border-b border-line-subtle" style={{ '--i': i + 1 } as React.CSSProperties}>
+              <Link
+                href={item.href}
+                onClick={follow}
+                aria-current={current(item.href)}
+                className="group flex items-center gap-4 py-3 focus-visible:focus-ring"
+              >
+                <span className="w-6 type-mono-xs text-fg-brand tabular">{String(i + 2).padStart(2, '0')}</span>
+                <span className="mobile-menu-line flex-1 overflow-hidden">
+                  <span className="block type-h1 text-fg transition duration-(--duration-base) group-hover:translate-x-2 group-aria-[current=page]:text-fg-brand">
+                    {item.label}
+                  </span>
+                </span>
+                <ArrowUpRight aria-hidden className="size-6 text-icon opacity-0 transition-opacity duration-(--duration-base) group-hover:opacity-100 group-aria-[current=page]:text-icon-brand group-aria-[current=page]:opacity-100" />
               </Link>
-            </Button>
-            <ul className="mt-3 flex items-center justify-center gap-1">
-              <li>
-                <a href={`tel:${site.phone}`} className="inline-flex min-h-11 items-center gap-1.5 px-2.5 type-label-sm text-fg-muted hover:text-fg focus-visible:focus-ring">
-                  <Phone className="size-4" aria-hidden /> Call
-                </a>
-              </li>
-              <li>
-                <a href={site.whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 px-2.5 type-label-sm text-fg-muted hover:text-fg focus-visible:focus-ring">
-                  <MessageCircle className="size-4" aria-hidden /> WhatsApp
-                </a>
-              </li>
-              <li>
-                <a href={`mailto:${site.email}`} className="inline-flex min-h-11 items-center gap-1.5 px-2.5 type-label-sm text-fg-muted hover:text-fg focus-visible:focus-ring">
-                  <Mail className="size-4" aria-hidden /> Email
-                </a>
-              </li>
-            </ul>
-          </div>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      <div className="mobile-menu-foot shrink-0 border-t border-line-subtle px-page pt-4">
+        <Button asChild size="lg" className="w-full">
+          <Link href="/contact?type=project" onClick={follow}>
+            Start a project
+            <ArrowRight aria-hidden />
+          </Link>
+        </Button>
+        <ul className="mt-3 flex items-center justify-center gap-1">
+          <li>
+            <a href={`tel:${site.phone}`} className="inline-flex min-h-11 items-center gap-1.5 px-2.5 type-label-sm text-fg-muted hover:text-fg focus-visible:focus-ring">
+              <Phone className="size-4" aria-hidden /> Call
+            </a>
+          </li>
+          <li>
+            <a href={site.whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 px-2.5 type-label-sm text-fg-muted hover:text-fg focus-visible:focus-ring">
+              <MessageCircle className="size-4" aria-hidden /> WhatsApp
+            </a>
+          </li>
+          <li>
+            <a href={`mailto:${site.email}`} className="inline-flex min-h-11 items-center gap-1.5 px-2.5 type-label-sm text-fg-muted hover:text-fg focus-visible:focus-ring">
+              <Mail className="size-4" aria-hidden /> Email
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  );
+
+  return (
+    <>
+      <IconButton
+        ref={trigger}
+        aria-label="Open menu"
+        aria-expanded={state === 'open'}
+        aria-haspopup="dialog"
+        size="md"
+        className="xl:hidden"
+        onClick={open}
+      >
+        <Menu aria-hidden />
+      </IconButton>
+      {mounted && visible && createPortal(menu, document.body)}
+    </>
   );
 }
