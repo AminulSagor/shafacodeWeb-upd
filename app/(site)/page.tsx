@@ -22,6 +22,9 @@ import { buildMetadata } from '@/lib/seo';
 import { organizationLd, professionalServiceLd, websiteLd } from '@/lib/structured-data';
 import { getTestimonials } from '@/lib/data/testimonials';
 
+/** Video stories are hidden until the client videos are ready; set to true to show them again. */
+const SHOW_VIDEO_STORIES = false;
+
 export const metadata: Metadata = {
   ...buildMetadata({
     title: 'ShafaCode: transparent software partner for growing teams',
@@ -50,7 +53,7 @@ export default async function HomePage() {
       <TechGrid />
       <PricingTeaser />
       <Testimonials items={testimonials.text} />
-      <VideoStories items={testimonials.video} />
+      {SHOW_VIDEO_STORIES && <VideoStories items={testimonials.video} />}
       <FaqSection
         items={homeFaqs}
         title={
