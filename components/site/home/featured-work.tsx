@@ -17,7 +17,7 @@ function FeatureCase({ item }: { item: CaseStudySummary }) {
   return (
     <article data-reveal className="group relative grid items-center gap-8 xl:grid-cols-2 xl:gap-14">
       <div className="relative aspect-592/440 overflow-hidden rounded-card bg-surface-1">
-        {item.cover && (
+        {item.cover ? (
           <Image
             src={item.cover.src}
             alt={item.cover.alt}
@@ -25,6 +25,10 @@ function FeatureCase({ item }: { item: CaseStudySummary }) {
             sizes="(min-width: 1280px) 592px, 92vw"
             className="parallax-media object-cover transition-transform duration-700 ease-out motion-safe:group-hover:scale-120"
           />
+        ) : (
+          <span aria-hidden className="absolute inset-0 grid place-items-center bg-core p-8 text-center type-h2 text-outline">
+            {item.client || item.title}
+          </span>
         )}
       </div>
       <div className="flex flex-col">
@@ -64,7 +68,7 @@ function CaseCard({ item }: { item: CaseStudySummary }) {
   return (
     <article data-reveal className="group card-focus relative flex h-full flex-col rounded-card">
       <div className="relative aspect-600/340 overflow-hidden rounded-card bg-surface-1">
-        {item.cover && (
+        {item.cover ? (
           <Image
             src={item.cover.src}
             alt={item.cover.alt}
@@ -72,6 +76,10 @@ function CaseCard({ item }: { item: CaseStudySummary }) {
             sizes="(min-width: 1280px) 600px, (min-width: 768px) 46vw, 92vw"
             className="parallax-media object-cover transition-transform duration-700 ease-out motion-safe:group-hover:scale-120"
           />
+        ) : (
+          <span aria-hidden className="absolute inset-0 grid place-items-center bg-core p-8 text-center type-h2 text-outline">
+            {item.client || item.title}
+          </span>
         )}
       </div>
       <div className="mt-5">

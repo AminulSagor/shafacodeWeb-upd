@@ -129,10 +129,9 @@ export async function resolvePreviousCaseStudySlug(slug: string): Promise<string
 /** Featured on Home: CMS items with a cover first, the design seed otherwise. */
 export async function getFeaturedCaseStudies(): Promise<CaseStudySummary[]> {
   const all = await getCaseStudies();
-  const withCover = all.filter((c) => c.cover);
-  // Items marked featured in the admin come first.
-  const ordered = [...withCover.filter((c) => c.featured), ...withCover.filter((c) => !c.featured)];
-  return (ordered.length >= 3 ? ordered : fallbackCaseStudies).slice(0, 3);
+  // Real items only (their links must exist): featured first, then ones with a cover.
+  const rank = (c: CaseStudy) => (c.featured ? 0 : 2) + (c.cover ? 0 : 1);
+  return [...all].sort((a, b) => rank(a) - rank(b)).slice(0, 3);
 }
 
 /** Up to `limit` case studies for a service page, the closest matches first. */
