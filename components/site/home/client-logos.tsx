@@ -3,7 +3,6 @@
 import * as React from 'react';
 import { Pause, Play } from 'lucide-react';
 
-import { cn } from '@/lib/utils';
 import { clientNames } from '@/content/testimonials';
 
 /** One half of the track: the names repeated so a half is always wider than the screen. */
@@ -13,7 +12,7 @@ function Half({ hidden }: { hidden?: boolean }) {
     <ul aria-hidden={hidden || undefined} className="flex shrink-0 items-center">
       {names.map((n, i) => (
         <li key={`${n}-${i}`} className="flex items-center">
-          <span className={cn('px-6 type-h1 whitespace-nowrap md:px-10', i % 2 ? 'text-outline' : 'text-fg')}>{n}</span>
+          <span className="px-6 type-h1 whitespace-nowrap text-fg md:px-10">{n}</span>
           <svg viewBox="0 0 24 24" aria-hidden className="size-6 shrink-0 text-icon-brand md:size-8">
             <path fill="currentColor" d="M12 0l2.4 9.6L24 12l-9.6 2.4L12 24l-2.4-9.6L0 12l9.6-2.4z" />
           </svg>

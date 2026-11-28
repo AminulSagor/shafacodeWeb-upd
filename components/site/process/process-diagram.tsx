@@ -1,24 +1,22 @@
 import { processSteps } from '@/content/process';
-import { ANCHORS, BOX, CORE, NODES, SUCKERS, pathD, pointAt, tentacle } from './geometry';
+import { ANCHORS, BOX, CORE, LEG_AMP, LEG_PHASES, NODES, legShape } from './geometry';
 import { CoreDisc, Rings, StepCard } from './parts';
 import { KineticCoreLoader } from './kinetic-core-loader';
 
 /** The diagram with static curves (server-rendered; also the login panel art). */
 export function StaticKineticDiagram() {
-  const hub = { x: CORE.x, y: CORE.y };
-  const paths = ANCHORS.map((a) => tentacle(hub, a));
+  const legs = ANCHORS.map((a, i) => legShape(CORE, a, { t: 0, phase: LEG_PHASES[i], amp: LEG_AMP }));
   return (
     <div className="relative mx-auto h-190 w-310" data-kinetic-static>
       <Rings />
       <svg aria-hidden viewBox={`0 0 ${BOX.w} ${BOX.h}`} className="pointer-events-none absolute inset-0 size-full overflow-visible">
-        {paths.map((t, i) => (
+        {legs.map((leg, i) => (
           <g key={i}>
-            <path d={pathD(t)} fill="none" stroke="var(--action-primary)" strokeOpacity="0.18" strokeWidth="7" strokeLinecap="round" />
-            <path d={pathD(t)} fill="none" stroke="var(--action-primary)" strokeWidth="2" strokeLinecap="round" />
-            {SUCKERS.map((s) => {
-              const p = pointAt(t, s.s);
-              return <circle key={s.s} cx={p.x} cy={p.y} r={s.r} fill="var(--action-primary)" />;
-            })}
+            <path d={leg.glow} fill="var(--action-primary)" fillOpacity="0.16" />
+            <path d={leg.line} fill="var(--action-primary)" />
+            {leg.suckers.map((s) => (
+              <circle key={`${s.x}-${s.y}`} cx={s.x} cy={s.y} r={s.r} fill="var(--action-primary)" />
+            ))}
           </g>
         ))}
       </svg>

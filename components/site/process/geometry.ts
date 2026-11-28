@@ -58,10 +58,123 @@ export function pointAt(t: ReturnType<typeof tentacle>, s: number): Pt {
   };
 }
 
-/** Sucker dots: position along the curve and radius. */
-export const SUCKERS = [
-  { s: 0.12, r: 4.5 },
-  { s: 0.32, r: 3.8 },
-  { s: 0.52, r: 3.1 },
-  { s: 0.72, r: 2.4 },
+
+/* ------------------------------------------------------------------ */
+/* Living legs: a tapered body with a travelling wave along the curve. */
+/* ------------------------------------------------------------------ */
+
+const LEG_SAMPLES = 30;
+
+export type LegMotion = {
+  /** Seconds; drives the travelling wave. */
+  t: number;
+  /** Phase offset so the six legs never move in step. */
+  phase: number;
+  /** Sideways wave amplitude in px. */
+  amp: number;
+  /** Body thickness multiplier (1 at rest, more when hovered). */
+  thick?: number;
+  /** A point the leg bends toward (the pointer), with a 0 to 1 pull. */
+  reach?: Pt | null;
+  pull?: number;
+};
+
+export type LegShape = { glow: string; line: string; suckers: { x: number; y: number; r: number }[] };
+
+/** Sucker positions along the leg (0 at the core, 1 at the card) and their radius at rest. */
+export const LEG_SUCKERS = [
+  { s: 0.13, r: 4.4 },
+  { s: 0.25, r: 3.9 },
+  { s: 0.37, r: 3.5 },
+  { s: 0.49, r: 3.1 },
+  { s: 0.61, r: 2.7 },
+  { s: 0.73, r: 2.3 },
+  { s: 0.84, r: 1.9 },
 ] as const;
+
+const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+const f1 = (n: number) => n.toFixed(1);
+
+/** Smooth closed outline through the points (midpoint quadratic curves). */
+function smooth(points: Pt[]) {
+  let d = `M${f1(points[0].x)} ${f1(points[0].y)}`;
+  for (let i = 1; i < points.length - 1; i++) {
+    const p = points[i];
+    const n = points[i + 1];
+    d += ` Q${f1(p.x)} ${f1(p.y)} ${f1((p.x + n.x) / 2)} ${f1((p.y + n.y) / 2)}`;
+  }
+  const last = points[points.length - 1];
+  return `${d} L${f1(last.x)} ${f1(last.y)}`;
+}
+
+/**
+ * One leg from the core to its card. The base and the tip stay put (the leg
+ * is rooted in the core and grips the card); the middle slithers with two
+ * travelling waves and bends toward `reach`. Deterministic for a given input,
+ * so the server render and the first client frame match.
+ */
+export function legShape(hub: Pt, anchor: Pt, m: LegMotion): LegShape {
+  const base = tentacle(hub, anchor);
+  const pts: Pt[] = [];
+  for (let i = 0; i < LEG_SAMPLES; i++) {
+    const s = i / (LEG_SAMPLES - 1);
+    const p = pointAt(base, s);
+    const a = pointAt(base, Math.max(0, s - 0.01));
+    const b = pointAt(base, Math.min(1, s + 0.01));
+    const tl = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    const nx = -(b.y - a.y) / tl;
+    const ny = (b.x - a.x) / tl;
+    // Zero at both ends, strongest a little before the middle.
+    const env = Math.sin(Math.PI * s) * (1 - 0.3 * s);
+    const wave =
+      m.amp * env * (Math.sin(Math.PI * 2 * 1.15 * s - m.t * 1.7 + m.phase) + 0.32 * Math.sin(Math.PI * 2 * 2.4 * s - m.t * 2.9 + m.phase * 1.7));
+    let x = p.x + nx * wave;
+    let y = p.y + ny * wave;
+    if (m.reach && m.pull) {
+      const k = m.pull * env * env * 0.34;
+      const dx = (m.reach.x - x) * k;
+      const dy = (m.reach.y - y) * k;
+      const len = Math.hypot(dx, dy);
+      const cap = 46 * env;
+      const sc = len > cap ? cap / len : 1;
+      x += dx * sc;
+      y += dy * sc;
+    }
+    pts.push({ x, y });
+  }
+
+  const thick = m.thick ?? 1;
+  const side = (half: (s: number) => number) => {
+    const left: Pt[] = [];
+    const right: Pt[] = [];
+    for (let i = 0; i < pts.length; i++) {
+      const s = i / (pts.length - 1);
+      const a = pts[Math.max(0, i - 1)];
+      const b = pts[Math.min(pts.length - 1, i + 1)];
+      const tl = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+      const nx = -(b.y - a.y) / tl;
+      const ny = (b.x - a.x) / tl;
+      const h = half(s) * thick;
+      left.push({ x: pts[i].x + nx * h, y: pts[i].y + ny * h });
+      right.push({ x: pts[i].x - nx * h, y: pts[i].y - ny * h });
+    }
+    return `${smooth([...left, ...right.reverse()])} Z`;
+  };
+
+  const at = (s: number) => {
+    const k = s * (pts.length - 1);
+    const i = Math.min(pts.length - 2, Math.floor(k));
+    const r = k - i;
+    return { x: lerp(pts[i].x, pts[i + 1].x, r), y: lerp(pts[i].y, pts[i + 1].y, r) };
+  };
+
+  return {
+    glow: side((s) => lerp(8, 1.8, s)),
+    line: side((s) => lerp(2.6, 0.8, s)),
+    suckers: LEG_SUCKERS.map((k) => ({ ...at(k.s), r: k.r })),
+  };
+}
+
+/** Rest pose used by the server render and as the first client frame. */
+export const LEG_PHASES = [0, 2.1, 4.2, 1.05, 3.15, 5.25] as const;
+export const LEG_AMP = 12;
