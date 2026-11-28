@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import { FallbackImage } from '@/components/ui/fallback-image';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 
@@ -18,8 +18,9 @@ function FeatureCase({ item }: { item: CaseStudySummary }) {
     <article data-reveal className="group relative grid items-center gap-8 xl:grid-cols-2 xl:gap-14">
       <div className="relative aspect-592/440 overflow-hidden rounded-card bg-surface-1">
         {item.cover ? (
-          <Image
+          <FallbackImage
             src={item.cover.src}
+            fallback={item.cover.fallback}
             alt={item.cover.alt}
             fill
             sizes="(min-width: 1280px) 592px, 92vw"
@@ -69,8 +70,9 @@ function CaseCard({ item }: { item: CaseStudySummary }) {
     <article data-reveal className="group card-focus relative flex h-full flex-col rounded-card">
       <div className="relative aspect-600/340 overflow-hidden rounded-card bg-surface-1">
         {item.cover ? (
-          <Image
+          <FallbackImage
             src={item.cover.src}
+            fallback={item.cover.fallback}
             alt={item.cover.alt}
             fill
             sizes="(min-width: 1280px) 600px, (min-width: 768px) 46vw, 92vw"

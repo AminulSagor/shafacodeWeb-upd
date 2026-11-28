@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
+import { FallbackImage } from '@/components/ui/fallback-image';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
@@ -120,7 +121,7 @@ export default async function CaseStudyPage({ params }: Props) {
       {item.cover && (
         <div className="container-page mt-7">
           <div className="relative aspect-4/3 overflow-hidden rounded-card border border-line md:aspect-1240/460">
-            <Image src={item.cover.src} alt={item.cover.alt} fill preload sizes="(min-width: 1340px) 1240px, 92vw" className="object-cover" />
+            <FallbackImage src={item.cover.src} fallback={item.cover.fallback} alt={item.cover.alt} fill preload sizes="(min-width: 1340px) 1240px, 92vw" className="object-cover" />
           </div>
         </div>
       )}

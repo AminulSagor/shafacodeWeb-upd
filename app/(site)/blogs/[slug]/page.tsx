@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
+import { FallbackImage } from '@/components/ui/fallback-image';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
@@ -127,7 +128,7 @@ export default async function ArticlePage({ params }: Props) {
         {post.cover && (
           <div className="container-page mt-8 md:mt-10">
             <div className="relative aspect-4/3 overflow-hidden rounded-card bg-surface-1 md:aspect-1240/460">
-              <Image src={post.cover.src} alt={post.cover.alt} fill preload sizes="(min-width: 1340px) 1240px, 92vw" className="object-cover" />
+              <FallbackImage src={post.cover.src} fallback={post.cover.fallback} alt={post.cover.alt} fill preload sizes="(min-width: 1340px) 1240px, 92vw" className="object-cover" />
             </div>
           </div>
         )}

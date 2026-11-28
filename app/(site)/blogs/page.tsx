@@ -176,10 +176,12 @@ export default async function BlogPage({ searchParams }: { searchParams: SearchP
             </ul>
           ) : (
             <div className="rounded-md border border-line-subtle p-10 text-center">
-              <p className="type-h4 text-fg">{all.length === 0 ? 'Articles are on their way.' : 'No articles match that yet.'}</p>
-              <p className="mt-2 type-body-sm text-fg-muted">Try another topic or search, or ask us directly.</p>
+              <p className="type-h4 text-fg">{unfiltered ? (all.length === 0 ? 'Articles are on their way.' : 'More articles are on their way.') : 'No articles match that yet.'}</p>
+              <p className="mt-2 type-body-sm text-fg-muted">
+                {unfiltered ? 'New guides land here first. Have a question meanwhile? Ask us directly.' : 'Try another topic or search, or ask us directly.'}
+              </p>
               <Button asChild variant="secondary" className="mt-6">
-                <Link href="/blogs">Show all articles</Link>
+                {unfiltered ? <Link href="/contact">Ask a question</Link> : <Link href="/blogs">Show all articles</Link>}
               </Button>
             </div>
           )}

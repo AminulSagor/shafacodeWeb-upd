@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import { FallbackImage } from '@/components/ui/fallback-image';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 
@@ -34,8 +34,9 @@ export function CaseStudyCard({
     >
       {item.cover && (
         <div className="relative h-media-card w-full overflow-hidden bg-surface-2">
-          <Image
+          <FallbackImage
             src={item.cover.src}
+            fallback={item.cover.fallback}
             alt={item.cover.alt}
             fill
             sizes={sizes}

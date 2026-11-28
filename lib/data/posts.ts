@@ -5,6 +5,7 @@ import type { DocumentData } from 'firebase-admin/firestore';
 
 import { getDb, hasFirebaseCredentials } from '@/db/firebase-admin';
 import { defaultAuthor, fallbackPosts, type Post } from '@/content/blog';
+import { fallbackImage } from '@/lib/fallback-images';
 import { publicMediaUrl } from '@/lib/media';
 import { wordCount } from '@/lib/markdown';
 
@@ -70,7 +71,12 @@ const readAll = unstable_cache(
     return snap.docs
       .map((doc) => toPost(doc.data()))
       .filter((p): p is Post => p !== null)
-      .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+      .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+      .map((p, i) => {
+        // A missing cover gets a local stand-in; a stored one gets it as a fallback.
+        const fallback = fallbackImage(i);
+        return { ...p, cover: p.cover ? { ...p.cover, fallback } : { src: fallback, alt: '' } };
+      });
   },
   ['posts:all'],
   { tags: ['blogs'], revalidate: 3600 }

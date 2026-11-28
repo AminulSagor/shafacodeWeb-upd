@@ -11,7 +11,7 @@ export const portfolioCategories = [
 
 export type PortfolioCategory = (typeof portfolioCategories)[number]['id'];
 
-export type MediaImage = { src: string; alt: string; width: number; height: number };
+export type MediaImage = { src: string; alt: string; width: number; height: number; /** Local stand-in if `src` fails to load */ fallback?: string };
 
 export type CaseStudySummary = {
   slug: string;

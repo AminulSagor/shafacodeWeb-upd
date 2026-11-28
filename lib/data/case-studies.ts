@@ -7,6 +7,7 @@ import { getDb, hasFirebaseCredentials } from '@/db/firebase-admin';
 import { fallbackCaseStudies, portfolioCategories, type CaseStudy, type CaseStudySummary } from '@/content/case-studies';
 import { serviceSlugs, type ServiceSlug } from '@/content/services';
 import { toMillis } from '@/lib/dates';
+import { fallbackImage } from '@/lib/fallback-images';
 import { publicMediaUrl } from '@/lib/media';
 
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
@@ -97,7 +98,12 @@ const readAll = unstable_cache(
     return snap.docs
       .sort((a, b) => Number(b.data().isFeatured === true) - Number(a.data().isFeatured === true) || time(b.data()) - time(a.data()))
       .map((doc) => toCaseStudy(doc.id, doc.data()))
-      .filter((x): x is CaseStudy => x !== null);
+      .filter((x): x is CaseStudy => x !== null)
+      .map((c, i) => {
+        // Legacy entries have no cover: a local stand-in by service. Stored covers keep it as a fallback.
+        const fallback = fallbackImage(i, c.services);
+        return { ...c, cover: c.cover ? { ...c.cover, fallback } : { src: fallback, alt: '', width: 1264, height: 848 } };
+      });
   },
   ['case-studies:all'],
   { tags: ['projects'], revalidate: 3600 }

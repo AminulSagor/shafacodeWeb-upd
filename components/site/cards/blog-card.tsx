@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { FallbackImage } from '@/components/ui/fallback-image';
 import Link from 'next/link';
 
 import { cn } from '@/lib/utils';
@@ -68,8 +69,9 @@ export function BlogCard({
     >
       {post.cover && (
         <div className={cn('relative w-full overflow-hidden bg-surface-2', horizontal ? 'aspect-4/3 xl:aspect-auto xl:min-h-115' : 'h-media-card')}>
-          <Image
+          <FallbackImage
             src={post.cover.src}
+            fallback={post.cover.fallback}
             alt={post.cover.alt}
             fill
             preload={preload}
