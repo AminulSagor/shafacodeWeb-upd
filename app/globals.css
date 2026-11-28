@@ -11,13 +11,13 @@
   --color-current: currentColor;
 
   /* Scale collection: Tailwind's 4px spacing step matches space/1 to space/30. */
-  --radius-2xs: 2px;
-  --radius-xs: 6px;
-  --radius-badge: 8px;
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-panel: 20px;
-  --radius-lg: 24px;
+  --radius-2xs: 3px;
+  --radius-xs: 8px;
+  --radius-badge: 10px;
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-panel: 24px;
+  --radius-lg: 28px;
 
   --breakpoint-md: 48rem; /* 768px, Figma Tablet mode */
   --breakpoint-xl: 80rem; /* 1280px, Figma Desktop mode */
@@ -209,12 +209,12 @@
 /* 3. Density and shape. data-ui switches control sizes, data-theme only colors. */
 :root,
 [data-ui="admin"] {
-  --button-radius-lg: 14px;
-  --button-radius: 12px;
-  --button-radius-sm: 10px;
-  --chip-radius: 10px;
-  --field-radius: 12px;
-  --card-radius: 24px;
+  --button-radius-lg: 16px;
+  --button-radius: 14px;
+  --button-radius-sm: 12px;
+  --chip-radius: 12px;
+  --field-radius: 14px;
+  --card-radius: 28px;
   --control-height: 40px;
   --button-height: 40px;
 }
@@ -363,6 +363,9 @@ h1, h2, h3, h4 {
 @layer base {
   @supports (corner-shape: squircle) {
     :where(*:not(.rounded-full, [data-round])) { corner-shape: squircle; }
+    /* Pseudo-elements too (hover glows, overlays), so their corners follow the box exactly. */
+    :where(*:not(.rounded-full, [data-round]))::before,
+    :where(*:not(.rounded-full, [data-round]))::after { corner-shape: squircle; }
   }
 }
 
