@@ -281,9 +281,9 @@ export function TimezoneOverlap({ className }: { className?: string }) {
       />
 
       <div className="mt-6 flex items-start gap-2 sm:gap-4">
-        <Clock label="Barishal team" sub={gmtLabel(teamOffset)} sod={teamSod} entered={entered} working={teamWorking} />
+        <Clock label="Bangladesh" sub={gmtLabel(teamOffset)} sod={teamSod} entered={entered} working={teamWorking} />
         <span className="mt-12 shrink-0 rounded-full border border-line-brand px-2.5 py-1 type-mono-xs text-fg-brand tabular md:mt-14">
-          <span className="sr-only">{shift === 0 ? 'Barishal: ' : 'Barishal is '}</span>
+          <span className="sr-only">{shift === 0 ? 'Bangladesh: ' : 'Bangladesh is '}</span>
           {diffLabel(shift)}
         </span>
         <Clock label={city.label} sub={gmtLabel(offset)} sod={citySod} entered={entered} working={cityWorking} />
@@ -292,7 +292,7 @@ export function TimezoneOverlap({ className }: { className?: string }) {
       <div className="mt-6 border-t border-line-subtle pt-5">
         <div>
           <p className="type-caption font-normal text-fg-muted">
-            Barishal team · {hhmm(TEAM_START * 60)} to {hhmm(TEAM_END * 60)}
+            Our team in Bangladesh · {hhmm(TEAM_START * 60)} to {hhmm(TEAM_END * 60)}
             {teamSod !== null && <span className="text-fg"> · now {hhmm(Math.floor(teamSod / 60))}</span>}
           </p>
           <div aria-hidden className="relative mt-2 grid grid-cols-24 gap-1">
