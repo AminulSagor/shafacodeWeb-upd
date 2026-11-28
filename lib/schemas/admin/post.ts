@@ -21,7 +21,7 @@ export const postSchema = z
   .superRefine((d, ctx) => {
     const live = d.status === 'published' || d.status === 'scheduled';
     if (live && d.excerpt.length < 20) ctx.addIssue({ code: 'custom', path: ['excerpt'], message: 'Write an excerpt (20 characters or more).' });
-    if (live && d.content.trim().length < 100) ctx.addIssue({ code: 'custom', path: ['content'], message: 'The post needs content before it goes live.' });
+    if (live && d.content.trim().length < 100) ctx.addIssue({ code: 'custom', path: ['content'], message: 'Write at least 100 characters before it goes live.' });
     if (live && !d.authorId) ctx.addIssue({ code: 'custom', path: ['authorId'], message: 'Pick an author.' });
     if (d.cover && !d.cover.alt) ctx.addIssue({ code: 'custom', path: ['cover'], message: 'Add alt text for the cover.' });
     if (d.status === 'scheduled' && !d.publishAt) ctx.addIssue({ code: 'custom', path: ['publishAt'], message: 'Pick when it should go live.' });

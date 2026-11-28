@@ -49,7 +49,7 @@ export const jobSchema = z
   })
   .superRefine((d, ctx) => {
     const open = d.status === 'open';
-    if (open && d.description.trim().length < 50) ctx.addIssue({ code: 'custom', path: ['description'], message: 'Describe the role before opening it.' });
+    if (open && d.description.trim().length < 50) ctx.addIssue({ code: 'custom', path: ['description'], message: 'Describe the role in at least 50 characters before opening it.' });
     if (open && !d.datePosted) ctx.addIssue({ code: 'custom', path: ['datePosted'], message: 'Set the date posted.' });
     if (open && !d.validThrough) ctx.addIssue({ code: 'custom', path: ['validThrough'], message: 'Set until when the role is open.' });
     if (d.datePosted && d.validThrough && d.validThrough < d.datePosted) ctx.addIssue({ code: 'custom', path: ['validThrough'], message: 'Valid through must be after the date posted.' });
