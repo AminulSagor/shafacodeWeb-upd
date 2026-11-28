@@ -160,14 +160,19 @@ export function ScopeEstimator({ className }: { className?: string }) {
             ≈ {formatUsd(shown.low)} – {formatUsd(shown.high).replace('$', '')}
           </span>
         </span>
-        {/* Where the range sits on a 0 to ৳800k scale */}
-        <span className="relative mt-3 block h-1.5 overflow-hidden rounded-full bg-surface-2">
+        {/* Where the range sits on a ৳0 to ৳800k scale, labelled so it reads as a scale */}
+        <span className="relative mt-4 block h-1.5 overflow-hidden rounded-full bg-surface-2">
           <span
             className="absolute inset-y-0 rounded-full bg-action-primary transition-[left,width] duration-500 ease-out"
             style={{ left: `${Math.min(100, (shown.low / scale) * 100)}%`, width: `${Math.max(2, Math.min(100, ((shown.high - shown.low) / scale) * 100))}%` }}
           />
         </span>
-        <span className="mt-3 flex flex-wrap gap-x-8 gap-y-2">
+        <span className="mt-1.5 flex justify-between type-mono-xs text-fg-subtle tabular">
+          <span>৳0 · Small</span>
+          <span>৳400k</span>
+          <span>৳800k+ · Large</span>
+        </span>
+        <span className="mt-4 flex flex-wrap gap-x-8 gap-y-2">
           <span className="flex flex-col">
             <span className="type-caption font-normal text-fg-subtle">Timeline</span>
             <span className="type-label-sm text-fg tabular">
