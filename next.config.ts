@@ -1,5 +1,7 @@
 import type { NextConfig } from 'next';
 
+const LEGACY_SUPABASE = 'https://ocectkchrhtbvthhwbtc.supabase.co';
+
 const securityHeaders = [
   { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
@@ -27,9 +29,10 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   images: {
-    remotePatterns: [
-      new URL('https://ocectkchrhtbvthhwbtc.supabase.co/storage/v1/object/public/**'),
-    ],
+    // The configured project, plus the original one that older documents link to by full URL.
+    remotePatterns: [...new Set([process.env.NEXT_PUBLIC_SUPABASE_URL?.trim(), LEGACY_SUPABASE].filter(Boolean))].map(
+      (base) => new URL(`${String(base).replace(/\/+$/, '')}/storage/v1/object/public/**`)
+    ),
     formats: ['image/avif', 'image/webp'],
   },
   async headers() {
