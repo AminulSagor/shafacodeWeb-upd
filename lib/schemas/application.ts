@@ -15,7 +15,7 @@ export const experienceLabels: Record<(typeof experienceRanges)[number], string>
 const hasDomain = (v: string) => {
   if (!v) return true;
   try {
-    return new URL(v).hostname.includes('.');
+    return /^([a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i.test(new URL(v).hostname);
   } catch {
     return false;
   }
@@ -31,10 +31,11 @@ const optionalUrl = (profile?: string) =>
     .trim()
     .max(300)
     .transform((v) => {
-      if (profile && /^@?[\w-]{1,100}$/.test(v)) return `https://${profile}${v.replace(/^@/, '')}`;
+      const handle = v.replace(/^@/, '').replace(/^in\//i, '');
+      if (profile && /^[\w-]{1,100}$/.test(handle)) return `https://${profile}${handle}`;
       return v && !/^https?:\/\//i.test(v) ? `https://${v}` : v;
     })
-    .pipe(z.union([z.literal(''), z.url({ message: 'Enter a valid link.' }).refine(hasDomain, 'Enter a valid link.')]))
+    .pipe(z.union([z.literal(''), z.url({ message: 'Enter a valid link.' }).max(400).refine(hasDomain, 'Enter a valid link.')]))
     .optional();
 
 const uploaded = uploadedFile;

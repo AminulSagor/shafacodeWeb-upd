@@ -15,9 +15,9 @@ export default async function EditPostPage({ params }: { params: Promise<{ id: s
   if (!post) notFound();
   const { id: _id, createdAt: _c, updatedAt, publishedAtIso: _p, authorName, ...initial } = post;
   // Legacy posts embed the author's name but no id: preselect the team author with that name.
-  const sameName = (a: { name: string }) => a.name.trim().toLowerCase() === authorName.trim().toLowerCase();
-  const match = !initial.authorId && authorName ? authors.find(sameName) : undefined;
-  if (match) initial.authorId = match.id;
+  const legacyName = authorName.trim().toLowerCase();
+  const matches = !initial.authorId && legacyName ? authors.filter((a) => a.name.trim().toLowerCase() === legacyName) : [];
+  if (matches.length === 1) initial.authorId = matches[0].id;
   // No match: keep the old name visible so it is clear who wrote it.
   const options = initial.authorId || !authorName ? authors : [{ id: '', name: `${authorName} (legacy, pick a team member)` }, ...authors];
   return <PostEditor key={id} id={id} initial={initial} savedAt={updatedAt} authors={options} />;

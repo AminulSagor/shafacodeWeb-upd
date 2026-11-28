@@ -106,8 +106,10 @@ export async function acceptUpload(kind: UploadKind, file: { path: string } | { 
  * A link to a private file that expires after 10 minutes; with `download`
  * the file is served as an attachment under that name. Admins only.
  */
-export async function signedDownloadUrl(kind: UploadKind, path: string, download?: string) {
+export async function signedDownloadUrl(kind: UploadKind, path: string, rawName?: string) {
   await requireAdmin();
+  // Visitor-supplied file names: no quotes, slashes or control characters in the header.
+  const download = rawName?.replace(/[\u0000-\u001f"\\/]+/g, '_').trim().slice(-150) || undefined;
   const client = storageAdmin();
   if (!client) return null;
   const { data, error } = await client.storage.from(uploadRules[kind].bucket).createSignedUrl(path, 600, download ? { download } : undefined);

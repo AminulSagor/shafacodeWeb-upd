@@ -47,8 +47,8 @@ export function relativeTime(isoDate: string, now = Date.now()) {
     return dateTimeFmt.format(t);
   }
   if (diff < 60_000) return 'Just now';
-  if (h < 1) return `${Math.round(diff / 60_000)}m ago`;
-  if (h < 24) return `${Math.round(h)}h ago`;
+  if (h < 1) return `${Math.floor(diff / 60_000)}m ago`;
+  if (h < 24) return `${Math.floor(h)}h ago`;
   if (h < 48) return 'Yesterday';
   if (h < 24 * 6) return new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: tz }).format(t);
   return dateFmt.format(t);

@@ -36,7 +36,7 @@ const byNewest = <T extends { createdAt: string }>(a: T, b: T) => b.createdAt.lo
 
 function toInquiry(id: string, d: DocumentData): Inquiry {
   const names = Array.isArray(d.attachmentNames) ? d.attachmentNames : [];
-  const paths = strs(d.attachmentPaths).map((path, i) => ({ label: str(names[i]) || path.split('/').pop() || 'Attachment', path }));
+  const paths = strs(d.attachmentPaths).map((path, i) => ({ label: str(names[i]).trim() || path.split('/').pop() || 'Attachment', path }));
   const urls = [...strs(d.attachmentUrls), str(d.fileUrl)]
     .map(safeHttpUrl)
     .filter((u): u is string => !!u)

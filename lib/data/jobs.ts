@@ -67,11 +67,16 @@ function toJob(d: DocumentData): Job | null {
       // First paragraph line of the description, skipping headings.
       description
         .split('\n')
-        .find((l) => l.trim() && !/^\s*#/.test(l))
-        ?.replace(/[#*_>`]/g, '')
-        .replace(/^\s*[-+]\s+/, '')
-        .trim()
-        .slice(0, 200) ||
+        .filter((l) => !/^\s*(#|!\[|([-*_]\s*){3,}$)/.test(l)) // headings, images, rules
+        .map((l) =>
+          l
+            .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1') // links keep their text
+            .replace(/[#*_>`]/g, '')
+            .replace(/^\s*[-+]\s+/, '')
+            .trim()
+        )
+        .find(Boolean)
+        ?.slice(0, 200) ||
       '',
     description,
     // No "now" fallback: a moving datePosted reads as freshness spam to Google.
