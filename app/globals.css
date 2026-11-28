@@ -527,6 +527,13 @@ h1, h2, h3, h4 {
 .js-motion [data-reveal='clip']:not([data-revealed]) { opacity: 1; transform: translateY(0.6em); clip-path: inset(0 0 100% 0); }
 .js-motion [data-reveal='scale']:not([data-revealed]) { transform: scale(0.94); }
 [data-reveal='clip'] { clip-path: inset(-0.3em -0.3em -0.4em -0.3em); }
+/* Bars that grow up from their baseline (hour tracks); colour changes stay quick. */
+[data-reveal='bar'] {
+  transform-origin: bottom;
+  transition: transform 700ms var(--ease-out), background-color 250ms ease;
+  transition-delay: calc(var(--reveal-i, 0) * 90ms), 0ms;
+}
+.js-motion [data-reveal='bar']:not([data-revealed]) { opacity: 1; transform: scaleY(0.12); }
 
 /* Pointer spotlight on cards: a soft lime glow that follows the cursor. */
 [data-spotlight] { isolation: isolate; }
