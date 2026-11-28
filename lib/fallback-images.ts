@@ -27,14 +27,25 @@ const BY_SERVICE: Record<string, string> = {
 const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 
 /**
- * A stand-in image for an item, stable across publishes: by service when one
- * matches, otherwise picked from the pool by the item's key. `avoid` (the
- * previous item's image) keeps neighbours in a list from repeating.
+ * Stand-in images for a list of items, given oldest first, keyed by `key`.
+ * No two items share an image until the pool runs out (then a new round
+ * starts). The service image is used when it is still free, otherwise the
+ * pool from a position set by the key. Oldest first means publishing a new
+ * item never changes the image of an existing one.
  */
-export function fallbackImage(key: string, services: readonly string[] = [], avoid?: string) {
-  const byService = services.map((s) => BY_SERVICE[s]).find(Boolean);
-  if (byService && byService !== avoid) return byService;
-  let i = hash(key) % POOL.length;
-  if (POOL[i] === avoid) i = (i + 1) % POOL.length;
-  return POOL[i];
+export function assignStandIns(items: { key: string; services?: readonly string[] }[]) {
+  const out = new Map<string, string>();
+  let used = new Set<string>();
+  for (const { key, services = [] } of items) {
+    if (used.size >= POOL.length) used = new Set();
+    const start = hash(key) % POOL.length;
+    const candidates = [
+      ...services.map((s) => BY_SERVICE[s]).filter(Boolean),
+      ...POOL.map((_, i) => POOL[(start + i) % POOL.length]),
+    ];
+    const pick = candidates.find((c) => !used.has(c)) ?? POOL[start];
+    used.add(pick);
+    out.set(key, pick);
+  }
+  return out;
 }

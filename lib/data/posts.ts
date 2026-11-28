@@ -5,7 +5,7 @@ import type { DocumentData } from 'firebase-admin/firestore';
 
 import { getDb, hasFirebaseCredentials } from '@/db/firebase-admin';
 import { defaultAuthor, fallbackPosts, type Post } from '@/content/blog';
-import { fallbackImage } from '@/lib/fallback-images';
+import { assignStandIns } from '@/lib/fallback-images';
 import { publicMediaUrl } from '@/lib/media';
 import { wordCount } from '@/lib/markdown';
 
@@ -68,15 +68,17 @@ const readAll = unstable_cache(
   async (): Promise<Post[]> => {
     // Errors propagate so a failed read is not cached.
     const snap = await getDb().collection('blogs').get();
-    return snap.docs
+    const posts = snap.docs
       .map((doc) => toPost(doc.data()))
       .filter((p): p is Post => p !== null)
-      .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
-      .map((p, i, list) => {
-        // A missing cover gets a local stand-in; a stored one gets it as a fallback.
-        const fallback = fallbackImage(p.slug, [], i > 0 ? fallbackImage(list[i - 1].slug) : undefined);
-        return { ...p, cover: p.cover ? { ...p.cover, fallback } : { src: fallback, alt: '', standIn: true } };
-      });
+      .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+    // A missing cover gets a local stand-in (different per post, oldest first);
+    // a stored one keeps it as a fallback in case the file no longer loads.
+    const standIns = assignStandIns([...posts].reverse().map((p) => ({ key: p.slug })));
+    return posts.map((p) => {
+      const fallback = standIns.get(p.slug)!;
+      return { ...p, cover: p.cover ? { ...p.cover, fallback } : { src: fallback, alt: '', standIn: true } };
+    });
   },
   ['posts:all'],
   { tags: ['blogs'], revalidate: 3600 }

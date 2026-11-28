@@ -7,7 +7,7 @@ import { getDb, hasFirebaseCredentials } from '@/db/firebase-admin';
 import { fallbackCaseStudies, portfolioCategories, type CaseStudy, type CaseStudySummary } from '@/content/case-studies';
 import { serviceSlugs, type ServiceSlug } from '@/content/services';
 import { toMillis } from '@/lib/dates';
-import { fallbackImage } from '@/lib/fallback-images';
+import { assignStandIns } from '@/lib/fallback-images';
 import { publicMediaUrl } from '@/lib/media';
 
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
@@ -98,16 +98,19 @@ const readAll = unstable_cache(
     // Errors propagate so unstable_cache does not store a failed read.
     const snap = await getDb().collection('projects').get();
     const time = (d: DocumentData) => toMillis(d.publishedAt) || toMillis(d.createdAt);
-    return snap.docs
+    const rows = snap.docs
       .sort((a, b) => Number(b.data().isFeatured === true) - Number(a.data().isFeatured === true) || time(b.data()) - time(a.data()))
-      .map((doc) => toCaseStudy(doc.id, doc.data()))
-      .filter((x): x is CaseStudy => x !== null)
-      .map((c, i, list) => {
-        // Legacy entries have no cover: a local stand-in by service. Stored covers keep it as a fallback.
-        const previous = i > 0 ? fallbackImage(list[i - 1].slug, list[i - 1].services) : undefined;
-        const fallback = fallbackImage(c.slug, c.services, previous);
-        return { ...c, cover: c.cover ? { ...c.cover, fallback } : { src: fallback, alt: '', width: 1264, height: 848, standIn: true } };
-      });
+      .map((doc) => ({ c: toCaseStudy(doc.id, doc.data()), t: time(doc.data()) }))
+      .filter((r): r is { c: CaseStudy; t: number } => r.c !== null);
+    const items = rows.map((r) => r.c);
+    // Legacy entries have no cover: a local stand-in, different for each item
+    // (assigned oldest first, so a new case study never changes older ones).
+    // Stored covers keep one as a fallback in case the file no longer loads.
+    const standIns = assignStandIns([...rows].sort((x, y) => x.t - y.t).map(({ c }) => ({ key: c.slug, services: c.services })));
+    return items.map((c) => {
+      const fallback = standIns.get(c.slug)!;
+      return { ...c, cover: c.cover ? { ...c.cover, fallback } : { src: fallback, alt: '', width: 1264, height: 848, standIn: true } };
+    });
   },
   ['case-studies:all'],
   { tags: ['projects'], revalidate: 3600 }
