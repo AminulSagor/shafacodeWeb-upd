@@ -1,17 +1,16 @@
 'use client';
 
 import * as React from 'react';
-import Image from 'next/image';
 
 import { cn } from '@/lib/utils';
 
 /**
- * Floating image that follows the pointer over a list (awwwards-style).
+ * Floating preview card that follows the pointer over a list (awwwards-style).
  * Rows mark themselves with `data-preview={index}`. The card trails the
- * pointer, tilts with its speed and cross-fades between images. Mouse and
+ * pointer, tilts with its speed and cross-fades between slides. Mouse and
  * trackpad only; nothing under reduced motion. Decorative (aria-hidden).
  */
-export function HoverPreview({ images, children, className }: { images: { src: string; alt: string }[]; children: React.ReactNode; className?: string }) {
+export function HoverPreview({ slides, children, className }: { slides: React.ReactNode[]; children: React.ReactNode; className?: string }) {
   const wrap = React.useRef<HTMLDivElement>(null);
   const card = React.useRef<HTMLDivElement>(null);
   const [enabled, setEnabled] = React.useState(false);
@@ -66,19 +65,17 @@ export function HoverPreview({ images, children, className }: { images: { src: s
           ref={card}
           aria-hidden
           className={cn(
-            'pointer-events-none absolute top-0 left-0 z-10 aspect-4/3 w-80 overflow-hidden rounded-md transition-[opacity,scale] duration-500 ease-out',
+            'pointer-events-none absolute top-0 left-0 z-10 aspect-4/3 w-80 overflow-hidden rounded-md border border-line shadow-lg transition-[opacity,scale] duration-500 ease-out',
             active === null ? 'scale-75 opacity-0' : 'scale-100 opacity-100'
           )}
         >
-          {images.map((img, i) => (
-            <Image
-              key={img.src}
-              src={img.src}
-              alt=""
-              fill
-              sizes="320px"
-              className={cn('object-cover transition-[opacity,scale] duration-500 ease-out', i === active ? 'scale-100 opacity-100' : 'scale-110 opacity-0')}
-            />
+          {slides.map((slide, i) => (
+            <div
+              key={i}
+              className={cn('absolute inset-0 transition-[opacity,scale] duration-500 ease-out', i === active ? 'scale-100 opacity-100' : 'scale-110 opacity-0')}
+            >
+              {slide}
+            </div>
           ))}
         </div>
       )}

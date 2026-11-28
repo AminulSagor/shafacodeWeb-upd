@@ -6,17 +6,7 @@ import { TagList } from '@/components/ui/tag';
 import { SectionHeader } from '@/components/site/sections/section-header';
 import { serviceHref, services } from '@/content/services';
 import { HoverPreview } from './hover-preview';
-
-/** Hover images per service, in the same order as `services`. */
-const previews: Record<string, string> = {
-  'custom-software-development': '/images/work/business-directory-crm.jpg',
-  'web-application-development': '/images/work/texas-airway-institute.jpg',
-  'mobile-app-development': '/images/work/meghswar-courier.jpg',
-  'saas-development': '/images/work/chorki.jpg',
-  'ui-ux-design': '/images/work/meghswar-ux.jpg',
-  'wordpress-development': '/images/work/trigardening.jpg',
-  'iot-embedded-systems': '/images/blog/business-automation.jpg',
-};
+import { ServiceArt } from './service-art';
 
 /**
  * Typographic services index: seven full-width rows with hairlines. The whole
@@ -42,7 +32,7 @@ export function ServicesIndex({
     <section aria-labelledby={id} className="section-y">
       <div className="container-page">
         <SectionHeader id={id} eyebrow={eyebrow} title={title} lede={lede} />
-        <HoverPreview className="mt-section-head" images={services.map((s) => ({ src: previews[s.slug] ?? '/images/work/chorki.jpg', alt: '' }))}>
+        <HoverPreview className="mt-section-head" slides={services.map((s) => <ServiceArt key={s.slug} slug={s.slug} />)}>
         <ol className="border-t border-line-subtle">
           {services.map((s, i) => {
             const Icon = s.icon;
