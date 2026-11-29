@@ -1,6 +1,5 @@
 import type { CSSProperties } from 'react';
 import { cn } from '@/lib/utils';
-import { hanken } from './fonts';
 import { PillLink } from './pill-link';
 
 /** "Not Sure Which Service You Need?" (Figma 1:2538). */
@@ -17,7 +16,7 @@ export function ServicesCta() {
       >
         <h2
           className={cn(
-            hanken.className,
+            'font-heading',
             'max-w-160 text-4xl font-medium leading-tight text-white sm:text-5xl'
           )}
         >

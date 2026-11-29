@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { serviceHref, services, type ServiceSlug } from '@/data/services';
 import { cn } from '@/lib/utils';
-import { hanken } from './fonts';
 import { ServicePanel } from './service-panel';
 
 // Figma accordion item fills (1:2452 open, 1:2458 closed).
@@ -87,7 +86,7 @@ export function ServiceExplorer({ initialSlug, mode }: Props) {
           <>
             <span
               className={cn(
-                hanken.className,
+                'font-heading',
                 'text-lg font-medium uppercase leading-7 text-white sm:text-2xl sm:leading-9 lg:text-xl xl:text-2xl'
               )}
             >

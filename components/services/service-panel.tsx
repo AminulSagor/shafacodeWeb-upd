@@ -3,7 +3,6 @@ import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import type { Service } from '@/data/services';
 import { cn } from '@/lib/utils';
-import { hanken } from './fonts';
 
 const delay = (ms: number) => ({ '--reveal-delay': `${ms}ms` }) as CSSProperties;
 
@@ -23,7 +22,7 @@ export function ServicePanel({ service, headingLevel: Heading, headingId }: Prop
   return (
     <div className="flex flex-col gap-8">
       <div data-reveal="fade" className="flex flex-wrap items-center gap-2">
-        <span aria-hidden className={cn(hanken.className, 'text-3xl font-bold leading-8 text-white/15')}>
+        <span aria-hidden className={cn('font-heading', 'text-3xl font-bold leading-8 text-white/15')}>
           {service.number}
         </span>
         <span className="rounded-full border border-brand/30 bg-brand/5 px-3 py-1 text-xs font-medium uppercase leading-3.5 tracking-widest text-brand sm:text-sm">
@@ -35,7 +34,7 @@ export function ServicePanel({ service, headingLevel: Heading, headingId }: Prop
         id={headingId}
         data-reveal
         style={delay(60)}
-        className={cn(hanken.className, 'text-4xl font-medium leading-tight text-white sm:text-5xl')}
+        className={cn('font-heading', 'text-4xl font-medium leading-tight text-white sm:text-5xl')}
       >
         {detail.heading}
       </Heading>
