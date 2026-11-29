@@ -143,6 +143,8 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* Slide-in reveals start off to the side; never let them scroll the page. */
+    overflow-x: clip;
   }
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
