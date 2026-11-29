@@ -3,10 +3,23 @@
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 
+/** True once React has hydrated this element (it carries React's internal keys). */
+const hydrated = (el: Element) => Object.keys(el).some((k) => k.startsWith('__react'));
+
+/**
+ * Marks an element revealed, but only after React has hydrated it: streamed
+ * sections can reach the DOM before hydration, and touching their attributes
+ * earlier would make React report a hydration mismatch.
+ */
+function markRevealed(el: Element, tries = 0) {
+  if (hydrated(el) || tries > 80) el.setAttribute('data-revealed', '');
+  else setTimeout(() => markRevealed(el, tries + 1), 50);
+}
+
 /**
  * Reveals every element marked with `data-reveal` as it scrolls into view
  * (see the reveal rules in globals.css). Mounted once in the layout; it also
- * picks up elements added later (client navigation, loaded lists).
+ * picks up elements added later (client navigation, streamed sections).
  */
 export function RevealObserver() {
   const pathname = usePathname();
@@ -19,8 +32,8 @@ export function RevealObserver() {
       (entries) => {
         for (const e of entries) {
           if (!e.isIntersecting) continue;
-          e.target.setAttribute('data-revealed', '');
           io.unobserve(e.target);
+          markRevealed(e.target);
         }
       },
       { rootMargin: '0px 0px -8% 0px', threshold: 0.08 }
@@ -36,7 +49,7 @@ export function RevealObserver() {
     if (!root.classList.contains('reveal-ready')) {
       document.querySelectorAll('[data-reveal]').forEach((el) => {
         const r = el.getBoundingClientRect();
-        if (r.top < window.innerHeight && r.bottom > 0) el.setAttribute('data-revealed', '');
+        if (r.top < window.innerHeight && r.bottom > 0 && hydrated(el)) el.setAttribute('data-revealed', '');
       });
     }
     scan(document);
