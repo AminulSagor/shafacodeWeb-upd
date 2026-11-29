@@ -90,9 +90,7 @@ export function Navbar() {
                 <SheetHeader>
                   <SheetTitle>
                     <div className="flex items-center justify-between">
-                      <span className="text-base font-semibold text-white">
-                        shafacode
-                      </span>
+                      <Logo />
                       <SheetClose asChild>
                         <Button
                           variant="outline"
@@ -114,7 +112,7 @@ export function Navbar() {
                             href={item.href}
                             onClick={() => setOpen(false)}
                             className={cn(
-                              'block rounded-md px-3 py-2 text-slate-200 hover:bg-white/5 hover:text-brand',
+                              'block rounded-lg px-3 py-3 font-heading text-lg text-slate-200 transition-colors hover:bg-white/5 hover:text-brand',
                               isActiveLink(pathname, item.href) &&
                                 'bg-white/5 text-brand'
                             )}
@@ -129,7 +127,8 @@ export function Navbar() {
                   <div className="mt-4 border-t border-white/10 px-2 pt-4 text-sm">
                     <Button
                       asChild
-                      className="w-full bg-brand font-semibold text-black hover:bg-brand/90"
+                      variant="brand"
+                      className="h-11 w-full"
                     >
                       <Link href="/contact" onClick={() => setOpen(false)}>
                         Start a Project
