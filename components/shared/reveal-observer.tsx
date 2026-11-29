@@ -31,6 +31,14 @@ export function RevealObserver() {
         .querySelectorAll('[data-reveal]:not([data-revealed])')
         .forEach((el) => io.observe(el));
 
+    // Whatever is already on screen when the observer starts stays visible
+    // (no hide-then-show flash); everything below reveals as it scrolls in.
+    if (!root.classList.contains('reveal-ready')) {
+      document.querySelectorAll('[data-reveal]').forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.top < window.innerHeight && r.bottom > 0) el.setAttribute('data-revealed', '');
+      });
+    }
     scan(document);
     root.classList.add('reveal-ready');
 

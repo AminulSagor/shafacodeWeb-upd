@@ -4,13 +4,7 @@ import { services } from '@/data/home';
 
 type Service = (typeof services)[number];
 
-const ServiceCard = ({
-  service,
-  align,
-}: {
-  service: Service;
-  align: 'left' | 'right';
-}) => (
+const ServiceCard = ({ service, align }: { service: Service; align: 'left' | 'right' }) => (
   <div
     className={`rounded-xl border border-white/10 bg-surface/80 p-8 transition-all duration-300 ease-out group-hover:-translate-y-2 group-hover:scale-[1.03] group-hover:border-brand/60 group-hover:shadow-[0_15px_40px_-10px_var(--color-brand)] ${
       align === 'right' ? 'md:text-right' : ''
@@ -19,7 +13,7 @@ const ServiceCard = ({
     <h3 className="text-2xl leading-snug transition-colors duration-300 group-hover:text-brand">
       {service.title}
     </h3>
-    <p className="mt-3 text-slate-300">{service.description}</p>
+    <p className="mt-3 text-body">{service.description}</p>
     <Link
       href={service.href}
       className={`mt-6 inline-flex items-center gap-2 text-sm font-medium text-brand hover:underline ${
@@ -52,12 +46,16 @@ const Offer = () => {
       className="relative scroll-mt-20 bg-[radial-gradient(ellipse_50%_20%_at_50%_8%,rgba(170,242,0,0.12),transparent_70%)] px-4 py-24"
     >
       <div className="mx-auto max-w-3xl text-center">
-        <h2 className="text-4xl font-medium sm:text-5xl">
+        <h2 data-reveal className="text-4xl font-medium sm:text-5xl">
           What We Can <em className="text-brand">Build</em> for You ?
         </h2>
-        <p className="mx-auto mt-6 max-w-xl text-slate-300">
-          We guide your digital product through every stage of development with
-          precision and transparency.
+        <p
+          data-reveal
+          style={{ '--reveal-delay': '100ms' } as React.CSSProperties}
+          className="mx-auto mt-6 max-w-xl text-body"
+        >
+          We guide your digital product through every stage of development with precision and
+          transparency.
         </p>
       </div>
 
@@ -68,7 +66,10 @@ const Offer = () => {
 
       {/* Desktop: alternating timeline */}
       <div className="relative mx-auto mt-16 hidden max-w-5xl md:block">
-        <div className="absolute inset-y-0 left-1/2 w-px bg-gradient-to-b from-brand/60 via-brand/30 to-transparent" />
+        <div
+          data-reveal="line"
+          className="absolute inset-y-0 left-1/2 w-px origin-top bg-linear-to-b from-brand/60 via-brand/30 to-transparent"
+        />
         <ol className="space-y-12">
           {services.map((service, i) => {
             const cardLeft = i % 2 === 0;
@@ -77,7 +78,7 @@ const Offer = () => {
                 key={service.title}
                 className="group grid grid-cols-[1fr_auto_1fr] items-center gap-4"
               >
-                <div className="flex justify-end">
+                <div className="flex justify-end" data-reveal={cardLeft ? 'left' : 'scale'}>
                   {cardLeft ? (
                     <div className="w-full max-w-sm">
                       <ServiceCard service={service} align="right" />
@@ -86,8 +87,13 @@ const Offer = () => {
                     <IconBubble service={service} />
                   )}
                 </div>
-                <Node n={i + 1} />
-                <div className="flex justify-start">
+                <span
+                  data-reveal="scale"
+                  style={{ '--reveal-delay': '120ms' } as React.CSSProperties}
+                >
+                  <Node n={i + 1} />
+                </span>
+                <div className="flex justify-start" data-reveal={cardLeft ? 'scale' : 'right'}>
                   {cardLeft ? (
                     <IconBubble service={service} />
                   ) : (
@@ -107,7 +113,7 @@ const Offer = () => {
         <div className="absolute inset-y-0 left-7 w-px bg-brand/30" />
         <ol className="space-y-8">
           {services.map((service, i) => (
-            <li key={service.title} className="group flex gap-4">
+            <li key={service.title} data-reveal className="group flex gap-4">
               <Node n={i + 1} />
               <div className="flex-1">
                 <ServiceCard service={service} align="left" />

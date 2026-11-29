@@ -29,35 +29,35 @@ export const services: {
     title: 'Custom Software Development',
     description: 'Internal tools, dashboards, and automation systems.',
     cta: 'Explore Custom Software Development',
-    href: '/#contact',
+    href: '/services/custom-software-development',
     icon: SquareTerminal,
   },
   {
     title: 'Web Application Development',
     description: 'Responsive and scalable portals and business platforms.',
     cta: 'Explore Web Application Development',
-    href: '/#contact',
+    href: '/services/web-application-development',
     icon: LayoutPanelTop,
   },
   {
     title: 'Mobile App Development',
     description: 'High performance Flutter and native apps.',
     cta: 'Explore Mobile App Development',
-    href: '/#contact',
+    href: '/services/mobile-app-development',
     icon: Smartphone,
   },
   {
     title: 'SaaS Development',
     description: 'Subscription platforms with multi user architecture.',
     cta: 'Explore SaaS Development',
-    href: '/#contact',
+    href: '/services/saas-development',
     icon: Cloud,
   },
   {
     title: 'UI/UX Design',
     description: 'Wireframes and prototypes built for usability.',
     cta: 'Explore UI/UX Design',
-    href: '/#contact',
+    href: '/services/ui-ux-design',
     icon: Ruler,
   },
   {
@@ -65,7 +65,7 @@ export const services: {
     description:
       'We design and develop fast, responsive, SEO friendly WordPress websites with easy content management.',
     cta: 'Explore WordPress Development',
-    href: '/#contact',
+    href: '/services/wordpress-development',
     icon: Globe,
   },
   {
@@ -73,7 +73,7 @@ export const services: {
     description:
       'Firmware, sensors, and real time monitoring dashboards for smart devices and automation.',
     cta: 'Explore IoT & Embedded Systems',
-    href: '/#contact',
+    href: '/services/iot-embedded-systems',
     icon: Router,
   },
 ];

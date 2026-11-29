@@ -21,21 +21,26 @@ import {
 
 type Tech = { name: string; icon: LucideIcon };
 
-const group = 'rounded-2xl border border-white/10 bg-black/20 p-4';
+const group =
+  'rounded-2xl border border-white/10 bg-black/20 p-4 transition-colors duration-300 hover:border-white/20';
 const groupTitle =
-  'flex items-center gap-2 text-xs font-medium uppercase tracking-widest text-slate-300';
+  'flex items-center gap-2 text-xs font-medium uppercase tracking-widest text-body';
 
-const TechTile = ({ name, icon: Icon }: Tech) => (
-  <li className="flex min-h-24 flex-col justify-between rounded-xl border border-brand/30 bg-gradient-to-b from-[#8cb82e] to-[#3b5212] p-4">
-    <Icon className="h-6 w-6 text-white" />
+const TechTile = ({ name, icon: Icon, i }: Tech & { i: number }) => (
+  <li
+    data-reveal="scale"
+    style={{ '--reveal-delay': `${i * 60}ms` } as React.CSSProperties}
+    className="group flex min-h-24 flex-col justify-between rounded-xl border border-brand/30 bg-gradient-to-b from-[#8cb82e] to-[#3b5212] p-4 transition-[box-shadow,translate,filter] duration-300 hover:shadow-brand-soft hover:brightness-110 motion-safe:hover:-translate-y-1"
+  >
+    <Icon className="size-6 text-white transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-6" />
     <span className="mt-4 text-xs tracking-wide text-white">{name}</span>
   </li>
 );
 
 const TechGrid = ({ items, cols }: { items: Tech[]; cols: string }) => (
   <ul className={`mt-4 grid gap-3 ${cols}`}>
-    {items.map((t) => (
-      <TechTile key={t.name} {...t} />
+    {items.map((t, i) => (
+      <TechTile key={t.name} {...t} i={i} />
     ))}
   </ul>
 );
@@ -68,16 +73,23 @@ const TechStack = () => {
   return (
     <section id="technologies" className="scroll-mt-20 px-4 py-24">
       <div className="mx-auto max-w-3xl text-center">
-        <span className="inline-flex items-center gap-2 rounded-full border border-brand/40 px-3 py-1 text-[11px] font-medium uppercase tracking-widest text-brand">
+        <span
+          data-reveal="scale"
+          className="inline-flex items-center gap-2 rounded-full border border-brand/40 px-3 py-1 text-[11px] font-medium uppercase tracking-widest text-brand"
+        >
           <span className="h-1.5 w-1.5 rounded-full bg-brand" />
           Engineering Ecosystem
         </span>
-        <h2 className="mt-5 text-4xl font-medium sm:text-5xl">
+        <h2 data-reveal className="mt-5 text-4xl font-medium sm:text-5xl">
           <em className="text-brand">Technologies</em> We Work With
         </h2>
-        <p className="mx-auto mt-6 max-w-xl text-slate-300">
-          We choose technologies based on your product goals, performance
-          needs, budget, and long term scalability.
+        <p
+          data-reveal
+          style={{ '--reveal-delay': '100ms' } as React.CSSProperties}
+          className="mx-auto mt-6 max-w-xl text-body"
+        >
+          We choose technologies based on your product goals, performance needs, budget, and long
+          term scalability.
         </p>
       </div>
 
@@ -101,9 +113,7 @@ const TechStack = () => {
             Backend &amp; Infrastructure
           </h3>
           <TechGrid items={backend} cols="grid-cols-2" />
-          <h3 className="mt-8 border-t border-white/10 pt-4 text-xs text-slate-300">
-            Databases
-          </h3>
+          <h3 className="mt-8 border-t border-white/10 pt-4 text-xs text-body">Databases</h3>
           <TechGrid items={databases} cols="grid-cols-2" />
         </div>
 
