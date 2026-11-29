@@ -37,7 +37,7 @@ const HeroSection = () => {
         </span>
 
         <div className="relative mx-auto max-w-5xl px-4 text-center">
-          <h1 className="motion-safe:animate-rise font-display text-5xl/tight font-light tracking-tight sm:text-6xl/tight lg:text-7xl/20">
+          <h1 className="motion-safe:animate-rise font-display text-4xl/tight font-light tracking-tight min-[400px]:text-5xl/tight sm:text-6xl/tight lg:text-7xl/20">
             Transparent Software Partner for{' '}
             <em className="block bg-linear-to-r from-white to-brand bg-clip-text pb-2 text-transparent">
               Growing Teams
