@@ -246,9 +246,10 @@ const ProjectDetailsPage = async ({ params }: Props) => {
               ? "ShafaCode handled this project end to end: product and UI/UX design, development, testing and deployment, with support after launch."
               : "This project is in active development. ShafaCode is handling design, development and testing in short, reviewable iterations with the client."}
           </p>
-          {contact && (
+          {/* Only public web links (site, page); a client's email stays private. */}
+          {contact.startsWith("http") && (
             <p className="mt-6 text-sm text-body">
-              Project contact:{" "}
+              Project link:{" "}
               <a
                 href={contactHref(contact)}
                 {...(contact.startsWith("http")
