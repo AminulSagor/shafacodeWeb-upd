@@ -1,6 +1,6 @@
 import Image from 'next/image';
 
-import { founder, initials, team, type TeamMember } from '@/data/about';
+import { SHOW_TEAM_GRID, founder, initials, team, type TeamMember } from '@/data/about';
 import { cn } from '@/lib/utils';
 
 import { revealDelay } from './reveal';
@@ -14,7 +14,7 @@ function Avatar({ member, className }: { member: TeamMember; className?: string 
     <div
       className={cn(
         'relative shrink-0 overflow-hidden rounded-full border border-brand/30 bg-linear-to-br from-brand/25 via-panel to-surface ring-0 ring-brand/30 transition-[box-shadow] duration-500 group-hover:ring-4',
-        className
+        className,
       )}
     >
       {member.photo ? (
@@ -78,8 +78,8 @@ const Team = () => (
           style={revealDelay(100)}
           className="mx-auto mt-2 max-w-190 text-base leading-7 text-body sm:text-lg sm:leading-7.5"
         >
-          A growing team of designers, developers, product thinkers, and problem
-          solvers working together to build meaningful digital products.
+          A growing team of designers, developers, product thinkers, and problem solvers working
+          together to build meaningful digital products.
         </p>
       </div>
 
@@ -88,7 +88,7 @@ const Team = () => (
         <article
           className={cn(
             cardSurface,
-            'group flex flex-col gap-8 rounded-2xl p-6 sm:p-10 md:flex-row md:items-center md:gap-12'
+            'group flex flex-col gap-8 rounded-2xl p-6 sm:p-10 md:flex-row md:items-center md:gap-12',
           )}
         >
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-12">
@@ -100,7 +100,10 @@ const Team = () => (
                   {founder.role}
                 </p>
               </div>
-              <span aria-hidden className="h-px w-12 bg-brand/50 transition-[width] duration-500 group-hover:w-20" />
+              <span
+                aria-hidden
+                className="h-px w-12 bg-brand/50 transition-[width] duration-500 group-hover:w-20"
+              />
               <ProfileLinks links={founder.links} />
             </div>
           </div>
@@ -108,40 +111,42 @@ const Team = () => (
         </article>
       </div>
 
-      {/* Team grid */}
-      <ul className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-        {team.map((m, i) => (
-          <li key={m.name} data-reveal style={revealDelay(i * 100)}>
-            <article className={cn(cardSurface, 'group flex h-full flex-col rounded-xl')}>
-              <div className="p-4.5">
-                <Avatar member={m} className="size-41.5" />
-              </div>
-              <div className="flex flex-1 flex-col gap-3 px-6 pb-6">
-                <div>
-                  <h3 className="font-heading text-xl font-normal leading-7">{m.name}</h3>
-                  <p className="text-xs uppercase leading-4 tracking-wider text-brand">
-                    {m.role}
-                  </p>
+      {/* Team grid: off while data/about.ts still holds the Figma placeholder names. */}
+      {SHOW_TEAM_GRID && (
+        <ul className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+          {team.map((m, i) => (
+            <li key={m.name} data-reveal style={revealDelay(i * 100)}>
+              <article className={cn(cardSurface, 'group flex h-full flex-col rounded-xl')}>
+                <div className="p-4.5">
+                  <Avatar member={m} className="size-41.5" />
                 </div>
-                <p className="text-sm leading-5 text-body">{m.bio}</p>
-                {m.tags?.length ? (
-                  <ul className="flex flex-wrap gap-2 pt-2" aria-label="Focus areas">
-                    {m.tags.map((t) => (
-                      <li
-                        key={t}
-                        className="rounded-xl border border-brand/20 bg-radial-[ellipse_100%_100%_at_94%_94%] from-brand/30 from-5% via-brand-ring/15 via-45% to-transparent to-90% px-2.75 py-1.25 text-xs leading-4 text-zinc-200"
-                      >
-                        {t}
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-                <ProfileLinks links={m.links} />
-              </div>
-            </article>
-          </li>
-        ))}
-      </ul>
+                <div className="flex flex-1 flex-col gap-3 px-6 pb-6">
+                  <div>
+                    <h3 className="font-heading text-xl font-normal leading-7">{m.name}</h3>
+                    <p className="text-xs uppercase leading-4 tracking-wider text-brand">
+                      {m.role}
+                    </p>
+                  </div>
+                  <p className="text-sm leading-5 text-body">{m.bio}</p>
+                  {m.tags?.length ? (
+                    <ul className="flex flex-wrap gap-2 pt-2" aria-label="Focus areas">
+                      {m.tags.map((t) => (
+                        <li
+                          key={t}
+                          className="rounded-xl border border-brand/20 bg-radial-[ellipse_100%_100%_at_94%_94%] from-brand/30 from-5% via-brand-ring/15 via-45% to-transparent to-90% px-2.75 py-1.25 text-xs leading-4 text-zinc-200"
+                        >
+                          {t}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                  <ProfileLinks links={m.links} />
+                </div>
+              </article>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   </section>
 );

@@ -40,12 +40,12 @@ export function Navbar() {
     // h-0 + sticky: the bar floats over the page instead of pushing content down
     <header className="sticky top-0 z-50 h-0">
       <div className="mx-auto max-w-6xl px-4 pt-4">
-        <div className="flex items-center justify-between gap-4 rounded-full border-t border-brand-line bg-nav px-5 py-3 shadow-nav backdrop-blur-md sm:px-6.5 md:py-5">
+        <div className="flex items-center justify-between gap-4 rounded-full border-t border-brand-line bg-nav px-5 py-3 shadow-nav backdrop-blur-md sm:px-6.5 lg:py-5">
           <Link href="/" className="flex items-center" aria-label="ShafaCode home">
             <Logo />
           </Link>
 
-          <nav className="hidden md:block" aria-label="Main">
+          <nav className="hidden lg:block" aria-label="Main">
             <ul className="flex items-center gap-6 font-heading text-sm lg:gap-8 lg:text-base">
               {navLinks.map((item) => (
                 <li key={item.label}>
@@ -66,12 +66,12 @@ export function Navbar() {
           <Button
             asChild
             variant="brand"
-            className="hidden h-10 px-5 md:inline-flex"
+            className="hidden h-10 px-5 lg:inline-flex"
           >
             <Link href="/contact">Start a Project</Link>
           </Button>
 
-          <div className="md:hidden">
+          <div className="lg:hidden">
             <Sheet open={open} onOpenChange={setOpen}>
               <SheetTrigger asChild>
                 <Button

@@ -74,6 +74,9 @@ export const founder: TeamMember = {
  * mock. Replace them with the real team (and add photo and profile links)
  * before launch. Cards hide the link row when `links` is empty.
  */
+/** Off until the real team replaces the placeholders below. */
+export const SHOW_TEAM_GRID = false;
+
 export const team: TeamMember[] = [
   {
     name: 'Jane Smith',
