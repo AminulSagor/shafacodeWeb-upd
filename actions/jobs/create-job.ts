@@ -1,23 +1,43 @@
 'use server';
-import { JobFormValues } from '@/components/admin/jobs/create-job-form';
+
 import { db } from '@/db/firebase-admin';
-import capitalizeWords from '@/helper/capitalized-words';
-const createJob = async (job: JobFormValues) => {
-  const payload = {
-    title: capitalizeWords(job.title),
-    slug: job.slug,
-    department: job.department,
-    type: job.type,
-    location: job.location,
-    jobDescription: job.jobDescription,
-  };
+import { isAdmin, UNAUTHORIZED_MESSAGE } from '@/lib/auth-server';
+import { revalidateContent } from '@/app/(admin)/_lib/revalidate';
+import { slugTaken } from '@/app/(admin)/_lib/slug';
+import { jobSchema } from '@/components/admin/jobs/schema';
+import { invalidResult, type ActionResult } from '@/components/admin/shared/form-utils';
+
+const createJob = async (input: unknown): Promise<ActionResult<{ id: string }>> => {
+  if (!(await isAdmin())) return { success: false, error: UNAUTHORIZED_MESSAGE };
+
+  const parsed = jobSchema.safeParse(input);
+  if (!parsed.success) return invalidResult(parsed.error);
+  const v = parsed.data;
 
   try {
-    const docRef = await db.collection('jobs').add(payload);
+    if (await slugTaken('jobs', v.slug)) {
+      return {
+        success: false,
+        error: 'Please fix the highlighted fields.',
+        fieldErrors: { slug: 'Another job already uses this slug.' },
+      };
+    }
+    const now = new Date().toISOString();
+    const docRef = await db.collection('jobs').add({
+      title: v.title,
+      slug: v.slug,
+      department: v.department,
+      type: v.type,
+      location: v.location,
+      jobDescription: v.jobDescription,
+      createdAt: now,
+      updatedAt: now,
+    });
+    revalidateContent('jobs');
     return { success: true, id: docRef.id };
   } catch (error) {
-    console.error('Error creating project:', error);
-    return { success: false, errorMsg: 'Failed to create project' };
+    console.error('Error creating job:', error);
+    return { success: false, error: 'Could not save the job. Please try again.' };
   }
 };
 

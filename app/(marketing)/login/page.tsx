@@ -1,45 +1,33 @@
-'use client';
+import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
+import { getAdminSession } from '@/lib/auth-server';
+import { safeAdminPath } from '@/lib/auth';
+import LoginForm from './login-form';
 
-import { useState } from 'react';
+export const metadata: Metadata = {
+  title: 'Admin sign in',
+  robots: { index: false, follow: false },
+};
 
-export default function AdminLogin() {
-  const [error, setError] = useState('');
+export default async function AdminLoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string | string[] }>;
+}) {
+  const { next } = await searchParams;
+  const destination = safeAdminPath(Array.isArray(next) ? next[0] : next);
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-
-    const form = new FormData(e.currentTarget);
-    const res = await fetch('/api/login', {
-      method: 'POST',
-      body: form,
-    });
-
-    if (res.ok) {
-      window.location.href = '/admin';
-    } else {
-      setError('Invalid credentials');
-    }
-  }
+  if (await getAdminSession()) redirect(destination);
 
   return (
-    <div className="p-10 max-w-md mx-auto">
-      <h1 className="text-2xl font-semibold mb-6">Admin Login</h1>
-
-      <form onSubmit={handleSubmit} className="space-y-4">
-        {error && <p className="text-red-500">{error}</p>}
-        <input
-          name="username"
-          placeholder="Username"
-          className="border p-2 w-full"
-        />
-        <input
-          name="password"
-          type="password"
-          placeholder="Password"
-          className="border p-2 w-full"
-        />
-        <button className="bg-black text-white px-4 py-2 rounded">Login</button>
-      </form>
-    </div>
+    <main className="flex items-center justify-center px-4 pt-40 pb-28">
+      <div className="w-full max-w-md rounded-2xl border border-white/10 bg-panel p-8 shadow-xl">
+        <h1 className="text-2xl font-semibold text-white">Admin sign in</h1>
+        <p className="mt-2 text-sm text-body">
+          Sign in to manage projects, posts, jobs and inquiries.
+        </p>
+        <LoginForm next={destination} />
+      </div>
+    </main>
   );
 }

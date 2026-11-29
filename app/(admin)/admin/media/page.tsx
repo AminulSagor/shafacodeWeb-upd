@@ -1,23 +1,29 @@
-import MediaListLoader from '@/components/admin/media/media-list-loader';
-import MediaListSkeleton from '@/components/admin/media/media-list-skeleton';
-import { Button } from '@/components/ui/button';
+import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Suspense } from 'react';
+import { Upload } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import PageHeader from '@/components/admin/shared/page-header';
+import MediaList from '@/components/admin/media/media-list';
+import { getAllMedia } from '@/actions/media/get-all-media';
 
-const MediaPage = async () => {
+export const metadata: Metadata = { title: 'Media library' };
+
+export default async function MediaPage() {
+  const media = await getAllMedia();
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="font-semibold text-3xl">Media</h2>
-        <Button className="hover:cursor-pointer" asChild>
-          <Link href={'/admin/media/create'}>Create Media</Link>
+      <PageHeader
+        title="Media library"
+        description={`${media.length} uploaded image${media.length === 1 ? '' : 's'}. Copy a URL to use it anywhere.`}
+      >
+        <Button asChild>
+          <Link href="/admin/media/create">
+            <Upload aria-hidden />
+            Upload image
+          </Link>
         </Button>
-      </div>
-      <Suspense fallback={<MediaListSkeleton />}>
-        <MediaListLoader />
-      </Suspense>
+      </PageHeader>
+      <MediaList media={media} />
     </div>
   );
-};
-
-export default MediaPage;
+}

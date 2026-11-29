@@ -1,4 +1,7 @@
 'use client';
+
+import Link from 'next/link';
+import { Eye, Pencil } from 'lucide-react';
 import {
   Table,
   TableBody,
@@ -7,109 +10,68 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
-import { EyeIcon, EditIcon, TrashIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useRouter } from 'next/navigation';
-import { firebaseClient } from '@/db/firebase-client';
-import { doc, deleteDoc } from 'firebase/firestore';
-import toast from 'react-hot-toast';
+import ConfirmDelete from '@/components/admin/shared/confirm-delete';
+import StatusBadge from '@/components/admin/shared/status-badge';
+import { formatDate } from '@/components/admin/shared/form-utils';
+import { deleteProject } from '@/actions/projects/delete-project';
+import type { AdminProject } from '@/app/(admin)/_lib/queries';
+import { projectStatusLabel } from './schema';
 
-export interface Project {
-  id: string;
-  title: string;
-  summary?: string;
-  description: string;
-  client: string;
-  contactEmail: string;
-  status: string;
-  createdAt?: string;
-  updatedAt?: string;
-}
-
-export interface ProjectsListProps {
-  projects: any;
-}
-const ProjectsList = ({ projects }: ProjectsListProps) => {
-  const router = useRouter();
-  const getHref = (contact: string) => {
-    if (contact.includes('@')) return `mailto:${contact}`;
-    if (!contact.startsWith('http')) return `https://${contact}`;
-    return contact;
-  };
-  async function handleDelete(id: string) {
-    try {
-      await deleteDoc(doc(firebaseClient, 'projects', id));
-      toast.error('Project deleted successfully.');
-      router.refresh();
-    } catch (error) {
-      console.log(error);
-    }
-  }
+export default function ProjectsList({ projects }: { projects: AdminProject[] }) {
   return (
-    <div className="rounded-md border bg-white">
+    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
       <Table>
-        <TableHeader>
+        <TableHeader className="bg-slate-50">
           <TableRow>
-            <TableHead className="w-[250px]">Project Title</TableHead>
+            <TableHead className="pl-5">Project title</TableHead>
             <TableHead>Client</TableHead>
             <TableHead>Status</TableHead>
-            <TableHead className="">Contact</TableHead>
-            <TableHead className="text-right">Actions</TableHead>
+            <TableHead>Updated</TableHead>
+            <TableHead className="pr-5 text-right">Actions</TableHead>
           </TableRow>
         </TableHeader>
-
         <TableBody>
-          {projects.map((project: Project) => (
+          {projects.map((project) => (
             <TableRow key={project.id}>
-              <TableCell className="font-medium">{project.title}</TableCell>
-              <TableCell>{project.client}</TableCell>
+              <TableCell className="max-w-80 pl-5 font-medium whitespace-normal text-slate-900">
+                <Link href={`/admin/projects/${project.id}`} className="hover:underline">
+                  {project.title || 'Untitled project'}
+                </Link>
+              </TableCell>
+              <TableCell className="text-slate-600">{project.client}</TableCell>
               <TableCell>
-                <Badge
-                  variant={
-                    project.status === 'delivered'
-                      ? 'default'
-                      : project.status === 'in-progress'
-                      ? 'secondary'
-                      : 'outline'
-                  }
-                >
-                  {project.status}
-                </Badge>
+                <StatusBadge tone={project.status === 'delivered' ? 'green' : 'blue'}>
+                  {projectStatusLabel[project.status]}
+                </StatusBadge>
               </TableCell>
-
-              <TableCell className="truncate max-w-[200px]">
-                <a
-                  className="text-sky-600"
-                  href={getHref(project.contactEmail)}
-                >
-                  {project.contactEmail}
-                </a>
+              <TableCell className="text-slate-600">
+                {formatDate(project.updatedAt || project.createdAt) || 'No date'}
               </TableCell>
-
-              <TableCell className="text-right space-x-2">
-                <Button
-                  variant={'outline'}
-                  onClick={() => router.push(`/admin/projects/${project.id}`)}
-                >
-                  <EyeIcon />
-                </Button>
-                <Button
-                  variant={'outline'}
-                  onClick={() => {
-                    router.push(`/admin/projects/${project.id}/edit`);
-                  }}
-                >
-                  <EditIcon />
-                </Button>
-                <Button
-                  variant={'destructive'}
-                  onClick={() => {
-                    handleDelete(project.id);
-                  }}
-                >
-                  <TrashIcon />
-                </Button>
+              <TableCell className="pr-5">
+                <div className="flex justify-end gap-1">
+                  <Button asChild variant="ghost" size="icon-sm" title="View">
+                    <Link
+                      href={`/admin/projects/${project.id}`}
+                      aria-label={`View ${project.title}`}
+                    >
+                      <Eye aria-hidden />
+                    </Link>
+                  </Button>
+                  <Button asChild variant="ghost" size="icon-sm" title="Edit">
+                    <Link
+                      href={`/admin/projects/${project.id}/edit`}
+                      aria-label={`Edit ${project.title}`}
+                    >
+                      <Pencil aria-hidden />
+                    </Link>
+                  </Button>
+                  <ConfirmDelete
+                    noun="project"
+                    name={project.title}
+                    onConfirm={() => deleteProject(project.id)}
+                  />
+                </div>
               </TableCell>
             </TableRow>
           ))}
@@ -117,6 +79,4 @@ const ProjectsList = ({ projects }: ProjectsListProps) => {
       </Table>
     </div>
   );
-};
-
-export default ProjectsList;
+}

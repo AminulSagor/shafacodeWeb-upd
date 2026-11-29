@@ -1,25 +1,20 @@
 import { db } from '@/db/firebase-admin';
+import { toIso } from '@/app/(admin)/_lib/queries';
 
-export const getAllMedia = async () => {
-  try {
-    const snapshot = await db.collection('media').get();
+export type MediaItem = { id: string; url: string; createdAt: string };
 
-    const mediaFromFirestore = snapshot.docs.map((doc) => {
+/** Media library, newest first. Throws on Firestore errors (admin only). */
+export const getAllMedia = async (): Promise<MediaItem[]> => {
+  const snapshot = await db.collection('media').get();
+  return snapshot.docs
+    .map((doc) => {
       const data = doc.data();
       return {
         id: doc.id,
-        url: data.url || '',
-        createdAt: data.createdAt,
-        updatedAt: data.updatedAt,
+        url: typeof data.url === 'string' ? data.url : '',
+        createdAt: toIso(data.createdAt),
       };
-    });
-    // sort newest → oldest
-    return mediaFromFirestore.sort(
-      (a, b) =>
-        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    );
-  } catch (error) {
-    console.error('Error fetching projects:', error);
-    return [];
-  }
+    })
+    .filter((m) => m.url)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 };

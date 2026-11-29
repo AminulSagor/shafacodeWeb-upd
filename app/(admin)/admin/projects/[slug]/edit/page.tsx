@@ -1,38 +1,38 @@
-import { getProjectById } from '@/actions/projects/get-project-by-id';
-import EditProjectForm from '@/components/admin/projects/edit-project-form';
-import { Button } from '@/components/ui/button';
-import Link from 'next/link';
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import PageHeader from '@/components/admin/shared/page-header';
+import ProjectForm from '@/components/admin/projects/project-form';
+import { getProject } from '@/app/(admin)/_lib/queries';
 
-export default async function EditPage({
+export const metadata: Metadata = { title: 'Edit project' };
+
+export default async function EditProjectPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const { slug } = await params;
-  const data = await getProjectById(slug);
-
-  const title = data?.title;
-  const description = data?.description;
-  const client = data?.client;
-  const status = data?.status;
-  const contactEmail = data?.contactEmail;
+  const { slug: id } = await params;
+  const project = await getProject(id);
+  if (!project) notFound();
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="font-semibold text-3xl">Project Details</h2>
-        <Button asChild>
-          <Link href="/admin/projects">Go Back</Link>
-        </Button>
-      </div>
-
-      <EditProjectForm
-        title={title}
-        description={description}
-        client={client}
-        status={status}
-        contactEmail={contactEmail}
-        id={slug}
+    <div className="max-w-3xl space-y-6">
+      <PageHeader
+        title="Edit project"
+        description={project.title}
+        back={{ href: `/admin/projects/${project.id}`, label: 'Project details' }}
+      />
+      <ProjectForm
+        id={project.id}
+        initial={{
+          title: project.title,
+          summary: project.summary,
+          description: project.description,
+          client: project.client,
+          status: project.status,
+          contact: project.contact,
+          coverImage: project.coverImage,
+        }}
       />
     </div>
   );

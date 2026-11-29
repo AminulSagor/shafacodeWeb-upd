@@ -1,20 +1,14 @@
-import CreateBlogsForm from '@/components/admin/blogs/create-blogs-form';
-import { Button } from '@/components/ui/button';
-import Link from 'next/link';
-import React from 'react';
+import type { Metadata } from 'next';
+import PageHeader from '@/components/admin/shared/page-header';
+import BlogForm from '@/components/admin/blogs/blog-form';
 
-const CreateBlogPage = () => {
+export const metadata: Metadata = { title: 'Create post' };
+
+export default function CreateBlogPage() {
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="font-semibold text-3xl">Create Blog</h2>
-        <Button asChild>
-          <Link href="/admin/blogs">Go Back</Link>
-        </Button>
-      </div>
-      <CreateBlogsForm />
+    <div className="max-w-6xl space-y-6">
+      <PageHeader title="Create post" back={{ href: '/admin/blogs', label: 'All posts' }} />
+      <BlogForm />
     </div>
   );
-};
-
-export default CreateBlogPage;
+}

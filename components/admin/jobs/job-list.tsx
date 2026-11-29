@@ -1,4 +1,7 @@
-"use client";
+'use client';
+
+import Link from 'next/link';
+import { Eye, Pencil } from 'lucide-react';
 import {
   Table,
   TableBody,
@@ -6,105 +9,91 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
-import { EyeIcon, EditIcon, TrashIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { useRouter } from "next/navigation";
-import { firebaseClient } from "@/db/firebase-client";
-import { doc, deleteDoc } from "firebase/firestore";
-import toast from "react-hot-toast";
-import capitalizeWords from "@/helper/capitalized-words";
+} from '@/components/ui/table';
+import { Button } from '@/components/ui/button';
+import ConfirmDelete from '@/components/admin/shared/confirm-delete';
+import StatusBadge from '@/components/admin/shared/status-badge';
+import { formatDate } from '@/components/admin/shared/form-utils';
+import { deleteJob } from '@/actions/jobs/delete-job';
+import type { AdminJob } from '@/app/(admin)/_lib/queries';
+import { departmentLabel } from './schema';
 
-export interface Job {
-  id: string;
-  title: string;
-  slug: string;
-  department: string;
-  type: string;
-  location: string;
-  jobDescription: string;
-}
+type Props = { jobs: AdminJob[]; applicationCounts: Record<string, number> };
 
-export interface JobListProps {
-  jobs: Job[];
-}
-const JobList = ({ jobs }: JobListProps) => {
-  const router = useRouter();
-  const getHref = (contact: string) => {
-    if (contact.includes("@")) return `mailto:${contact}`;
-    if (!contact.startsWith("http")) return `https://${contact}`;
-    return contact;
-  };
-  async function handleDelete(id: string) {
-    try {
-      await deleteDoc(doc(firebaseClient, "jobs", id));
-      toast.error("Job deleted successfully.");
-      router.refresh();
-    } catch (error) {
-      console.log(error);
-    }
-  }
+export default function JobList({ jobs, applicationCounts }: Props) {
   return (
-    <div className="rounded-md border bg-white">
+    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
       <Table>
-        <TableHeader>
+        <TableHeader className="bg-slate-50">
           <TableRow>
-            <TableHead className="w-[250px]">Job Title</TableHead>
+            <TableHead className="pl-5">Job title</TableHead>
             <TableHead>Department</TableHead>
-            <TableHead>Type</TableHead>
-            <TableHead className="">Location</TableHead>
-            <TableHead className="text-right">Actions</TableHead>
+            <TableHead className="text-center">Applications</TableHead>
+            <TableHead>Date posted</TableHead>
+            <TableHead className="pr-5 text-right">Actions</TableHead>
           </TableRow>
         </TableHeader>
-
         <TableBody>
-          {jobs.map((job: Job) => (
-            <TableRow key={job.id}>
-              <TableCell className="font-medium">{job.title}</TableCell>
-              <TableCell>{capitalizeWords(job.department)}</TableCell>
-              <TableCell>
-                <Badge
-                  variant={job.type === "Full-time" ? "default" : "secondary"}
-                >
-                  {capitalizeWords(job.type)}
-                </Badge>
-              </TableCell>
-
-              <TableCell className="truncate max-w-[200px]">
-                {job.location}
-              </TableCell>
-
-              <TableCell className="text-right space-x-2">
-                <Button
-                  variant={"outline"}
-                  onClick={() => router.push(`/admin/jobs/${job.id}`)}
-                >
-                  <EyeIcon />
-                </Button>
-                <Button
-                  variant={"outline"}
-                  onClick={() => {
-                    router.push(`/admin/jobs/${job.id}/edit`);
-                  }}
-                >
-                  <EditIcon />
-                </Button>
-                <Button
-                  variant={"destructive"}
-                  onClick={() => {
-                    handleDelete(job.id);
-                  }}
-                >
-                  <TrashIcon />
-                </Button>
-              </TableCell>
-            </TableRow>
-          ))}
+          {jobs.map((job) => {
+            const count = applicationCounts[job.slug] ?? 0;
+            return (
+              <TableRow key={job.id}>
+                <TableCell className="max-w-80 pl-5 whitespace-normal">
+                  <Link
+                    href={`/admin/jobs/${job.id}`}
+                    className="font-medium text-slate-900 hover:underline"
+                  >
+                    {job.title || 'Untitled job'}
+                  </Link>
+                  <p className="text-xs text-slate-500">
+                    {[job.type, job.location].filter(Boolean).join(' · ')}
+                  </p>
+                </TableCell>
+                <TableCell>
+                  <StatusBadge>{departmentLabel(job.department) || 'None'}</StatusBadge>
+                </TableCell>
+                <TableCell className="text-center font-medium tabular-nums">
+                  {count > 0 ? (
+                    <Link
+                      href={`/admin/job-applications?filter_by=${encodeURIComponent(job.slug)}`}
+                      className="text-sky-700 hover:underline"
+                    >
+                      {count}
+                    </Link>
+                  ) : (
+                    <span className="text-slate-400">0</span>
+                  )}
+                </TableCell>
+                <TableCell className="text-slate-600">
+                  {formatDate(job.createdAt) || 'No date'}
+                </TableCell>
+                <TableCell className="pr-5">
+                  <div className="flex justify-end gap-1">
+                    <Button asChild variant="ghost" size="icon-sm" title="View">
+                      <Link href={`/admin/jobs/${job.id}`} aria-label={`View ${job.title}`}>
+                        <Eye aria-hidden />
+                      </Link>
+                    </Button>
+                    <Button asChild variant="ghost" size="icon-sm" title="Edit">
+                      <Link href={`/admin/jobs/${job.id}/edit`} aria-label={`Edit ${job.title}`}>
+                        <Pencil aria-hidden />
+                      </Link>
+                    </Button>
+                    <ConfirmDelete
+                      noun="job"
+                      name={job.title}
+                      onConfirm={() => deleteJob(job.id)}
+                      extraWarning={
+                        count ? `Its ${count} application(s) stay in Job Applications.` : undefined
+                      }
+                    />
+                  </div>
+                </TableCell>
+              </TableRow>
+            );
+          })}
         </TableBody>
       </Table>
     </div>
   );
-};
-
-export default JobList;
+}

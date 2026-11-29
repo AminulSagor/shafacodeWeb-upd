@@ -1,19 +1,17 @@
-import CreateProjectForm from '@/components/admin/projects/create-project-form';
-import { Button } from '@/components/ui/button';
-import Link from 'next/link';
+import type { Metadata } from 'next';
+import PageHeader from '@/components/admin/shared/page-header';
+import ProjectForm from '@/components/admin/projects/project-form';
 
-const CreateNewProjectPage = () => {
+export const metadata: Metadata = { title: 'Create project' };
+
+export default function CreateProjectPage() {
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="font-semibold text-3xl">Create Project</h2>
-        <Button asChild>
-          <Link href="/admin/projects">Go Back</Link>
-        </Button>
-      </div>
-      <CreateProjectForm />
+    <div className="max-w-3xl space-y-6">
+      <PageHeader
+        title="Create project"
+        back={{ href: '/admin/projects', label: 'All projects' }}
+      />
+      <ProjectForm />
     </div>
   );
-};
-
-export default CreateNewProjectPage;
+}

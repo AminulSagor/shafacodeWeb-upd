@@ -1,103 +1,113 @@
-import { notFound } from 'next/navigation';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Separator } from '@/components/ui/separator';
-import { Button } from '@/components/ui/button';
+import type { Metadata } from 'next';
 import Link from 'next/link';
-import { getProjectById } from '@/actions/projects/get-project-by-id';
+import { notFound } from 'next/navigation';
+import { ExternalLink, Pencil } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import PageHeader from '@/components/admin/shared/page-header';
+import StatusBadge from '@/components/admin/shared/status-badge';
+import ConfirmDelete from '@/components/admin/shared/confirm-delete';
+import ContactLink from '@/components/admin/shared/contact-link';
+import { formatDate } from '@/components/admin/shared/form-utils';
+import { projectStatusLabel } from '@/components/admin/projects/schema';
+import { deleteProject } from '@/actions/projects/delete-project';
+import { getProject } from '@/app/(admin)/_lib/queries';
 
-const ProjectDetailsPage = async ({
+export const metadata: Metadata = { title: 'Project details' };
+
+export default async function ProjectDetailsPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
-}) => {
-  const { slug } = await params;
-
-  const data = await getProjectById(slug);
-
-  const project = data;
+}) {
+  const { slug: id } = await params;
+  const project = await getProject(id);
+  if (!project) notFound();
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <h2 className="font-semibold text-3xl">Project Details</h2>
-        <Button asChild>
-          <Link href="/admin/projects">Go Back</Link>
+    <div className="max-w-4xl space-y-6">
+      <PageHeader
+        title={project.title || 'Untitled project'}
+        back={{ href: '/admin/projects', label: 'All projects' }}
+      >
+        <Button asChild variant="outline">
+          <Link href={`/portfolio/${project.id}`} target="_blank" rel="noopener">
+            <ExternalLink aria-hidden />
+            View on site
+          </Link>
         </Button>
+        <Button asChild>
+          <Link href={`/admin/projects/${project.id}/edit`}>
+            <Pencil aria-hidden />
+            Edit
+          </Link>
+        </Button>
+        <ConfirmDelete
+          noun="project"
+          name={project.title}
+          onConfirm={deleteProject.bind(null, project.id)}
+          redirectTo="/admin/projects"
+          withLabel
+        />
+      </PageHeader>
+
+      <div className="space-y-6 rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+        <dl className="grid gap-6 sm:grid-cols-3">
+          <div>
+            <dt className="text-xs font-medium tracking-wider text-slate-500 uppercase">Status</dt>
+            <dd className="mt-1">
+              <StatusBadge tone={project.status === 'delivered' ? 'green' : 'blue'}>
+                {projectStatusLabel[project.status]}
+              </StatusBadge>
+            </dd>
+          </div>
+          <div>
+            <dt className="text-xs font-medium tracking-wider text-slate-500 uppercase">Client</dt>
+            <dd className="mt-1 text-slate-900">{project.client || 'Not set'}</dd>
+          </div>
+          <div>
+            <dt className="text-xs font-medium tracking-wider text-slate-500 uppercase">
+              Contact
+            </dt>
+            <dd className="mt-1 break-all">
+              <ContactLink value={project.contact} />
+            </dd>
+          </div>
+          <div>
+            <dt className="text-xs font-medium tracking-wider text-slate-500 uppercase">Created</dt>
+            <dd className="mt-1 text-slate-900">{formatDate(project.createdAt) || 'Unknown'}</dd>
+          </div>
+          <div>
+            <dt className="text-xs font-medium tracking-wider text-slate-500 uppercase">Updated</dt>
+            <dd className="mt-1 text-slate-900">{formatDate(project.updatedAt) || 'Unknown'}</dd>
+          </div>
+        </dl>
+
+        {project.summary && (
+          <section>
+            <h2 className="text-sm font-semibold text-slate-900">Summary</h2>
+            <p className="mt-1 text-slate-700">{project.summary}</p>
+          </section>
+        )}
+
+        <section>
+          <h2 className="text-sm font-semibold text-slate-900">Description</h2>
+          <p className="mt-1 leading-relaxed whitespace-pre-line text-slate-700">
+            {project.description}
+          </p>
+        </section>
+
+        {project.coverImage && (
+          <section>
+            <h2 className="text-sm font-semibold text-slate-900">Cover image</h2>
+            {/* eslint-disable-next-line @next/next/no-img-element -- admin preview of a storage URL */}
+            <img
+              src={project.coverImage}
+              alt=""
+              className="mt-2 aspect-video w-full max-w-lg rounded-lg border border-slate-200 object-cover"
+            />
+          </section>
+        )}
       </div>
-
-      {/* Project Card */}
-      <Card className="shadow-sm">
-        <CardHeader>
-          <CardTitle className="text-2xl flex items-center justify-between">
-            {project?.title}
-
-            <Badge
-              variant={
-                project?.status === 'Delivered'
-                  ? 'default'
-                  : project?.status === 'Ongoing'
-                  ? 'secondary'
-                  : 'outline'
-              }
-            >
-              {project?.status}
-            </Badge>
-          </CardTitle>
-        </CardHeader>
-
-        <CardContent className="space-y-6">
-          {/* DESCRIPTION */}
-          <div>
-            <h3 className="text-lg font-semibold mb-2">Description</h3>
-            <p className="text-slate-700 text-base leading-relaxed">
-              {project?.description}
-            </p>
-          </div>
-
-          <Separator />
-
-          {/* CLIENT */}
-          <div>
-            <h3 className="text-lg font-semibold mb-2">Client</h3>
-            <p className="text-slate-700">{project?.client}</p>
-          </div>
-
-          <Separator />
-
-          {/* CONTACT */}
-          <div>
-            <h3 className="text-lg font-semibold mb-2">Contact</h3>
-            <p className="text-slate-700">
-              {project?.contactEmail.startsWith('http') ? (
-                <a
-                  href={project.contactEmail}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-blue-500 hover:underline"
-                >
-                  {project.contactEmail}
-                </a>
-              ) : (
-                project?.contactEmail
-              )}
-            </p>
-          </div>
-
-          <Separator />
-
-          {/* METADATA */}
-          <div className="grid sm:grid-cols-2 gap-6">
-            <div>
-              <h4 className="text-sm font-medium text-slate-500">Project ID</h4>
-              <p className="font-medium">{project?.id}</p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
     </div>
   );
-};
-
-export default ProjectDetailsPage;
+}

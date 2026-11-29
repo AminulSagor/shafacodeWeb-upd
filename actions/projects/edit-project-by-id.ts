@@ -1,27 +1,40 @@
 'use server';
 
-import { ProjectFormValues } from '@/components/admin/projects/create-project-form';
 import { db } from '@/db/firebase-admin';
+import { isAdmin, UNAUTHORIZED_MESSAGE } from '@/lib/auth-server';
+import { revalidateContent } from '@/app/(admin)/_lib/revalidate';
+import { projectSchema } from '@/components/admin/projects/schema';
+import { invalidResult, isValidDocId, type ActionResult } from '@/components/admin/shared/form-utils';
 
-export async function updateProject(id: string, data: ProjectFormValues) {
-  const payload = {
-    client: data.client,
-    title: data.title,
-    description: data.description,
-    status: data.status,
-    contactEmail: data.contact,
-  };
+export async function updateProject(id: string, input: unknown): Promise<ActionResult> {
+  if (!(await isAdmin())) return { success: false, error: UNAUTHORIZED_MESSAGE };
+  if (!isValidDocId(id)) {
+    return { success: false, error: 'Project not found.' };
+  }
+
+  const parsed = projectSchema.safeParse(input);
+  if (!parsed.success) return invalidResult(parsed.error);
+  const v = parsed.data;
+
   try {
-    await db
-      .collection('projects')
-      .doc(id)
-      .update({
-        ...payload,
-        updatedAt: new Date(),
-      });
-    return { success: true, message: 'Project updated successfully' };
+    const ref = db.collection('projects').doc(id);
+    if (!(await ref.get()).exists) {
+      return { success: false, error: 'This project was deleted.' };
+    }
+    await ref.update({
+      title: v.title,
+      summary: v.summary,
+      description: v.description,
+      client: v.client,
+      status: v.status,
+      contactEmail: v.contact,
+      coverImage: v.coverImage,
+      updatedAt: new Date().toISOString(),
+    });
+    revalidateContent('projects');
+    return { success: true };
   } catch (error) {
     console.error('Error updating project:', error);
-    return { success: false, error: 'Failed to update project' };
+    return { success: false, error: 'Could not save the project. Please try again.' };
   }
 }
