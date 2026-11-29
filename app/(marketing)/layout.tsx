@@ -7,8 +7,7 @@ import { Toaster } from 'react-hot-toast';
 import { RevealObserver } from '@/components/shared/reveal-observer';
 
 // Figma Old Design: Poppins for headings, buttons and nav; Inter for body
-// text; Juana Light for the display lines (Newsreader Light is the closest
-// free font).
+// text; Juana Light for the display lines (hero headline).
 const poppins = Poppins({
   weight: ['300', '400', '500', '600', '700'],
   variable: '--font-poppins',
@@ -20,10 +19,26 @@ const inter = Inter({
   subsets: ['latin'],
 });
 
-const newsreader = Newsreader({
+/**
+ * Display (headline) font: the only place it is defined. Every `font-display`
+ * class reads `--font-display-face`. Newsreader Light stands in until the
+ * Juana licence is bought. To swap: put the licensed files in
+ * `app/fonts/` and replace this block with
+ *
+ *   const display = localFont({
+ *     src: [
+ *       { path: '../fonts/Juana-Light.woff2', weight: '300', style: 'normal' },
+ *       { path: '../fonts/Juana-LightItalic.woff2', weight: '300', style: 'italic' },
+ *     ],
+ *     variable: '--font-display-face',
+ *   });
+ *
+ * (with `import localFont from 'next/font/local'`). Nothing else changes.
+ */
+const display = Newsreader({
   weight: ['300'],
   style: ['normal', 'italic'],
-  variable: '--font-newsreader',
+  variable: '--font-display-face',
   subsets: ['latin'],
 });
 
@@ -96,7 +111,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${poppins.variable} ${inter.variable} ${newsreader.variable} bg-surface font-sans text-white antialiased`}>
+      <body className={`${poppins.variable} ${inter.variable} ${display.variable} bg-surface font-sans text-white antialiased`}>
         <RevealObserver />
         <Navbar />
         {children}
