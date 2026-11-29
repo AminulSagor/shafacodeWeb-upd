@@ -1,34 +1,21 @@
-'use server';
-import { db } from '@/db/firebase-admin';
+"use server";
+import { db } from "@/db/firebase-admin";
+import { toBlogPost } from "./get-blog-post";
 
 export const getBlogBySlug = async (slug: string) => {
   try {
     const querySnap = await db
-      .collection('blogs')
-      .where('slug', '==', slug)
+      .collection("blogs")
+      .where("slug", "==", slug)
       .limit(1)
       .get();
 
-    if (querySnap.empty) {
-      return null; // no job found with this slug
-    }
+    if (querySnap.empty) return null;
 
     const doc = querySnap.docs[0];
-    const data = doc.data();
-
-    return {
-      id: doc.id,
-      title: data?.title || '',
-      slug: data?.slug || '',
-      category: data?.category || '',
-      excerpt: data?.excerpt || '',
-      content: data?.content || '',
-      coverImage: data?.coverImage || '',
-      createdAt: data?.createdAt,
-      updatedAt: data?.updatedAt,
-    };
+    return toBlogPost(doc.id, doc.data());
   } catch (error) {
-    console.error('Error fetching job:', error);
+    console.error("Error fetching blog:", error);
     return null;
   }
 };

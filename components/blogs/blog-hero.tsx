@@ -1,4 +1,4 @@
-import PageHero from '@/components/shared/page-hero';
+import PageHero from "@/components/shared/page-hero";
 
 const BlogHero = () => (
   <PageHero

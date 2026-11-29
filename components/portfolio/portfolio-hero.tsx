@@ -1,4 +1,6 @@
-import PageHero from '@/components/shared/page-hero';
+import type { CSSProperties } from "react";
+import PageHero from "@/components/shared/page-hero";
+import CountUp from "./count-up";
 
 const PortfolioHero = ({
   delivered,
@@ -8,36 +10,54 @@ const PortfolioHero = ({
   onprogress: number;
 }) => {
   const stats = [
-    { value: delivered, label: 'Completed Projects', accent: true },
-    { value: onprogress, label: 'Ongoing Projects' },
-    { value: '3+', label: 'Years Experience' },
+    { value: String(delivered), label: "Completed Projects", accent: true },
+    { value: String(onprogress), label: "Ongoing Projects" },
+    { value: "3+", label: "Years Experience" },
+    { value: "99%", label: "Client Satisfaction", accent: true },
   ];
 
   return (
-    <PageHero
-      title={
-        <>
-          Our Work in <span className="text-brand">Design, Development</span>,
-          and Digital Products
-        </>
-      }
-      description="Explore selected projects we have designed and developed across web applications, mobile apps, dashboards, automation systems, UI/UX, and backend platforms."
-    >
-      <dl className="mx-auto mt-6 grid max-w-3xl grid-cols-1 divide-white/10 rounded-2xl border border-white/10 bg-panel/50 py-6 sm:grid-cols-3 sm:divide-x">
-        {stats.map((s) => (
-          <div key={s.label} className="px-4 py-3 text-center">
-            <dd
-              className={`text-5xl font-medium ${s.accent ? 'text-brand' : ''}`}
+    <>
+      <PageHero
+        className="pb-0"
+        title={
+          <>
+            Our Work in <span className="text-brand">Design,</span>{" "}
+            <span className="text-brand">Development</span>, and Digital
+            Products
+          </>
+        }
+        description="Explore selected projects we have designed and developed across web applications, mobile apps, dashboards, automation systems, UI/UX, and backend platforms."
+      />
+      <div className="px-4 pt-12 sm:px-6 lg:pt-16">
+        <dl
+          data-reveal="scale"
+          className="relative mx-auto grid max-w-280 grid-cols-2 gap-y-6 overflow-hidden rounded-xl border border-white/5 bg-surface/60 p-4 backdrop-blur-md sm:p-8 lg:grid-cols-4"
+        >
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-0 bg-linear-to-r from-brand/5 via-transparent to-brand/5"
+          />
+          {stats.map((s, i) => (
+            <div
+              key={s.label}
+              data-reveal
+              style={{ "--reveal-delay": `${120 + i * 90}ms` } as CSSProperties}
+              className="relative flex flex-col-reverse items-center justify-end gap-2 px-2 py-4 text-center lg:border-r lg:border-white/5 lg:last:border-r-0"
             >
-              {s.value}
-            </dd>
-            <dt className="mt-2 text-xs uppercase tracking-widest text-slate-300">
-              {s.label}
-            </dt>
-          </div>
-        ))}
-      </dl>
-    </PageHero>
+              <dt className="text-xs font-medium tracking-wider text-body uppercase sm:text-sm">
+                {s.label}
+              </dt>
+              <dd
+                className={`font-heading text-4xl font-bold tracking-tight sm:text-5xl ${s.accent ? "text-brand" : "text-white"}`}
+              >
+                <CountUp value={s.value} />
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </>
   );
 };
 
