@@ -45,7 +45,11 @@ const PortfolioSection = ({ projects }: { projects: Project[] }) => {
                 data-reveal
                 style={{ '--reveal-delay': `${(i % 3) * 110}ms` } as React.CSSProperties}
               >
-                <PortfolioCard title={project.title} client={project.client} />
+                <PortfolioCard
+                  title={project.title}
+                  client={project.client}
+                  href={`/portfolio/${project.id}`}
+                />
               </div>
             ))}
           </div>
