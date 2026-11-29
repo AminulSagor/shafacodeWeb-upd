@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import { Logo } from './logo';
 import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
 
@@ -19,9 +19,9 @@ import { cn } from '@/lib/utils';
 
 const navLinks = [
   { label: 'Home', href: '/' },
-  { label: 'Services', href: '/#services' },
+  { label: 'Services', href: '/services' },
   { label: 'Portfolio', href: '/portfolio' },
-  { label: 'Packages', href: '/#pricing' },
+  { label: 'Packages', href: '/packages' },
   { label: 'Career', href: '/careers' },
   { label: 'Blog', href: '/blogs' },
 ];
@@ -40,27 +40,20 @@ export function Navbar() {
     // h-0 + sticky: the bar floats over the page instead of pushing content down
     <header className="sticky top-0 z-50 h-0">
       <div className="mx-auto max-w-6xl px-4 pt-4">
-        <div className="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-black/40 px-4 py-3 backdrop-blur-xl sm:px-6">
+        <div className="flex items-center justify-between gap-4 rounded-full border-t border-brand-line bg-nav px-5 py-3 shadow-nav backdrop-blur-md sm:px-6.5 md:py-5">
           <Link href="/" className="flex items-center" aria-label="ShafaCode home">
-            <Image
-              src="/logo/shafacode-logo-white.png"
-              alt="ShafaCode"
-              width={1783}
-              height={310}
-              priority
-              className="h-8 w-auto object-contain"
-            />
+            <Logo />
           </Link>
 
           <nav className="hidden md:block" aria-label="Main">
-            <ul className="flex items-center gap-8 text-sm">
+            <ul className="flex items-center gap-6 font-heading text-sm lg:gap-8 lg:text-base">
               {navLinks.map((item) => (
                 <li key={item.label}>
                   <Link
                     href={item.href}
                     className={cn(
-                      'text-slate-200 transition-colors hover:text-brand',
-                      isActiveLink(pathname, item.href) && 'text-brand'
+                      'relative text-zinc-50 transition-colors after:absolute after:inset-x-0 after:-bottom-1 after:h-px after:origin-left after:scale-x-0 after:bg-brand after:transition-transform after:duration-300 hover:text-brand hover:after:scale-x-100',
+                      isActiveLink(pathname, item.href) && 'text-brand after:scale-x-100'
                     )}
                   >
                     {item.label}
@@ -72,9 +65,10 @@ export function Navbar() {
 
           <Button
             asChild
-            className="hidden rounded-lg bg-brand px-5 font-semibold text-black shadow-[0_0_20px_-4px_var(--color-brand)] hover:bg-brand/90 md:inline-flex"
+            variant="brand"
+            className="hidden h-10 px-5 md:inline-flex"
           >
-            <Link href="/#contact">Start a Project</Link>
+            <Link href="/contact">Start a Project</Link>
           </Button>
 
           <div className="md:hidden">
@@ -137,7 +131,7 @@ export function Navbar() {
                       asChild
                       className="w-full bg-brand font-semibold text-black hover:bg-brand/90"
                     >
-                      <Link href="/#contact" onClick={() => setOpen(false)}>
+                      <Link href="/contact" onClick={() => setOpen(false)}>
                         Start a Project
                       </Link>
                     </Button>

@@ -1,12 +1,12 @@
-import Image from 'next/image';
 import Link from 'next/link';
+import { Logo } from './logo';
 import { Facebook, Linkedin } from 'lucide-react';
 
 const columns = [
   {
     title: 'Company',
     links: [
-      { label: 'About Us', href: '/#why-us' },
+      { label: 'About Us', href: '/about' },
       { label: 'Our Process', href: '/#process' },
       { label: 'Portfolio', href: '/portfolio' },
       { label: 'Careers', href: '/careers' },
@@ -16,20 +16,20 @@ const columns = [
   {
     title: 'Services',
     links: [
-      { label: 'Custom Software', href: '/#services' },
-      { label: 'Web Application', href: '/#services' },
-      { label: 'Mobile Apps', href: '/#services' },
-      { label: 'SaaS Solutions', href: '/#services' },
-      { label: 'UI/UX Design', href: '/#services' },
-      { label: 'Wordpress Development', href: '/#services' },
-      { label: 'IoT Development', href: '/#services' },
+      { label: 'Custom Software', href: '/services/custom-software-development' },
+      { label: 'Web Application', href: '/services/web-application-development' },
+      { label: 'Mobile Apps', href: '/services/mobile-app-development' },
+      { label: 'SaaS Solutions', href: '/services/saas-development' },
+      { label: 'UI/UX Design', href: '/services/ui-ux-design' },
+      { label: 'Wordpress Development', href: '/services/wordpress-development' },
+      { label: 'IoT Development', href: '/services/iot-embedded-systems' },
     ],
   },
   {
     title: 'Contact',
     links: [
-      { label: 'Contact Us', href: '/#contact' },
-      { label: 'Request Quote', href: '/#contact' },
+      { label: 'Contact Us', href: '/contact' },
+      { label: 'Request Quote', href: '/packages' },
       { label: 'Blog', href: '/blogs' },
     ],
   },
@@ -42,13 +42,7 @@ const Footer = () => {
         <div className="grid gap-10 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
           <div>
             <Link href="/" className="flex items-center" aria-label="ShafaCode home">
-              <Image
-                src="/logo/shafacode-logo-white.png"
-                alt="ShafaCode"
-                width={1783}
-                height={310}
-                className="h-9 w-auto object-contain"
-              />
+              <Logo className="text-lg" />
             </Link>
             <p className="mt-5 max-w-sm text-sm leading-relaxed">
               ShafaCode builds high performance websites, mobile apps, SaaS
@@ -107,6 +101,9 @@ const Footer = () => {
             </Link>
             <Link href="/terms-and-conditions" className="hover:text-brand">
               Terms of Service
+            </Link>
+            <Link href="/cookie-policy" className="hover:text-brand">
+              Cookie Policy
             </Link>
           </div>
         </div>

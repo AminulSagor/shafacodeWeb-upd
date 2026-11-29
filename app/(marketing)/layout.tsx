@@ -1,20 +1,29 @@
 import type { Metadata } from 'next';
-import { Poppins, Instrument_Serif } from 'next/font/google';
+import { Inter, Newsreader, Poppins } from 'next/font/google';
 import '../globals.css';
 import { Navbar } from '@/components/shared/navbar';
 import Footer from '@/components/shared/footer';
 import { Toaster } from 'react-hot-toast';
+import { RevealObserver } from '@/components/shared/reveal-observer';
 
+// Figma Old Design: Poppins for headings, buttons and nav; Inter for body
+// text; Juana Light for the display lines (Newsreader Light is the closest
+// free font).
 const poppins = Poppins({
-  weight: ['400', '500', '600', '700'],
+  weight: ['300', '400', '500', '600', '700'],
   variable: '--font-poppins',
   subsets: ['latin'],
 });
 
-const instrument = Instrument_Serif({
-  weight: '400',
+const inter = Inter({
+  variable: '--font-inter',
+  subsets: ['latin'],
+});
+
+const newsreader = Newsreader({
+  weight: ['300'],
   style: ['normal', 'italic'],
-  variable: '--font-instrument',
+  variable: '--font-newsreader',
   subsets: ['latin'],
 });
 
@@ -87,7 +96,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${poppins.className} ${instrument.variable} bg-surface text-white antialiased`}>
+      <body className={`${poppins.variable} ${inter.variable} ${newsreader.variable} bg-surface font-sans text-white antialiased`}>
+        <RevealObserver />
         <Navbar />
         {children}
         <Toaster />
