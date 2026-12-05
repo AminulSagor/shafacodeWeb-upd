@@ -27,8 +27,8 @@ const Visual = ({ i }: { i: number }) => {
     );
   return (
     <div className="flex gap-2 text-xs">
-      <span className="rounded-full border border-white/20 px-3 py-1.5">Save Site</span>
-      <span className="rounded-full border border-white/20 px-3 py-1.5">Preview</span>
+      <span className="rounded-full border border-white/20 px-3 py-1.5">Kickoff</span>
+      <span className="rounded-full border border-white/20 px-3 py-1.5">Build</span>
       <span className="rounded-full border border-brand/60 bg-brand/10 px-3 py-1.5 text-brand">
         Go Live
       </span>
@@ -38,9 +38,9 @@ const Visual = ({ i }: { i: number }) => {
 
 const Kickoff = () => {
   return (
-    <section className="px-4 py-24">
+    <section className="px-4 py-16 lg:py-20">
       <div className="mx-auto max-w-4xl text-center">
-        <h2 data-reveal className="text-4xl font-medium sm:text-5xl">
+        <h2 data-reveal className="type-h2">
           From First Message to <em className="text-brand">Project Kickoff</em>
         </h2>
         <p
@@ -53,7 +53,7 @@ const Kickoff = () => {
         </p>
       </div>
 
-      <div className="mx-auto mt-14 grid max-w-6xl gap-6 md:grid-cols-3">
+      <div className="mx-auto mt-12 grid max-w-6xl gap-6 md:grid-cols-3">
         {kickoffSteps.map((s, i) => (
           <div
             key={s.title}

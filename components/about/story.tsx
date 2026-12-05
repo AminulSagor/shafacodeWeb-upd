@@ -17,7 +17,7 @@ const Story = () => (
       <div className="lg:w-120 lg:shrink-0">
         <h2
           data-reveal
-          className="font-heading text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl lg:leading-17.5"
+          className="type-h2"
         >
           Our <em className="font-normal text-brand">Story</em>
         </h2>

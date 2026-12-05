@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
-import { cn } from '@/lib/utils';
-import { PillLink } from './pill-link';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 
 /** "Not Sure Which Service You Need?" (Figma 1:2538). */
 export function ServicesCta() {
@@ -15,10 +15,7 @@ export function ServicesCta() {
         className="relative mx-auto flex max-w-224 flex-col items-center rounded-2xl border border-white/5 bg-surface/60 px-6 py-16 text-center backdrop-blur-sm sm:px-12 sm:py-30"
       >
         <h2
-          className={cn(
-            'font-heading',
-            'max-w-160 text-4xl font-medium leading-tight text-white sm:text-5xl'
-          )}
+          className="max-w-160 type-h2 text-white"
         >
           Not Sure Which Service You Need?
         </h2>
@@ -35,12 +32,12 @@ export function ServicesCta() {
           style={{ '--reveal-delay': '220ms' } as CSSProperties}
           className="mt-8 flex w-full flex-col items-center justify-center gap-4 sm:mt-12 sm:w-auto sm:flex-row"
         >
-          <PillLink href="/contact" className="w-full sm:w-auto">
-            Book a Free Consultation
-          </PillLink>
-          <PillLink href="/portfolio" variant="outline" className="w-full sm:w-auto">
-            View Our Work
-          </PillLink>
+          <Button asChild variant="brand" size="xl" className="w-full sm:w-auto">
+            <Link href="/contact">Book a Free Consultation</Link>
+          </Button>
+          <Button asChild variant="outline-dark" size="xl" className="w-full sm:w-auto">
+            <Link href="/portfolio">View Our Work</Link>
+          </Button>
         </div>
       </div>
     </section>

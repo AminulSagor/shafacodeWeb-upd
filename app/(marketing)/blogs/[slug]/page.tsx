@@ -99,7 +99,7 @@ const BlogDetailsPage = async ({ params }: Props) => {
             <h1
               data-reveal
               style={{ "--reveal-delay": "80ms" } as React.CSSProperties}
-              className="text-3xl leading-tight font-semibold tracking-tight text-zinc-100 text-balance sm:text-5xl sm:leading-tight"
+              className="type-h1 text-zinc-100 text-balance"
             >
               {blog.title}
             </h1>

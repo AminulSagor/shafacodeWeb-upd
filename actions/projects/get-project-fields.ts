@@ -1,3 +1,10 @@
+import {
+  displayClient,
+  inferCategory,
+  normalizeCategory,
+  parseTechStack,
+} from "@/lib/project-meta";
+
 /**
  * Firestore dates may be Timestamps (admin edit), Dates or ISO strings (older
  * docs). Calling `.toDate()` on a string threw and emptied the whole list.
@@ -17,6 +24,10 @@ export type PublicProject = {
   summary: string;
   description: string;
   client: string;
+  /** Saved in the admin, or read from the title when the doc has none. */
+  category: string;
+  /** Technologies used; empty when the admin has not listed any. */
+  techStack: string[];
   /** Email or URL. Older docs stored it as `contact`. */
   contact: string;
   /** Optional cover URL; the admin does not write one yet. */
@@ -32,12 +43,18 @@ export const toPublicProject = (
   data: FirebaseFirestore.DocumentData | undefined,
 ): PublicProject => {
   const createdAt = toIsoDate(data?.createdAt);
+  // Older or hand-edited docs may hold a non-string here.
+  const text = (value: unknown) => (typeof value === "string" ? value : "");
+  const title = text(data?.title);
+  const summary = text(data?.summary);
   return {
     id,
-    title: data?.title || "",
-    summary: data?.summary || "",
+    title,
+    summary,
     description: data?.description || "",
-    client: data?.client || "",
+    client: displayClient(text(data?.client)),
+    category: normalizeCategory(data?.category) || inferCategory(title, summary),
+    techStack: parseTechStack(data?.techStack),
     contact: data?.contactEmail || data?.contact || "",
     coverImage: data?.coverImage || "",
     status: data?.status === "delivered" ? "delivered" : "in-progress",

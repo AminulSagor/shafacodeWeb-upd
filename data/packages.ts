@@ -11,6 +11,9 @@ export type ProjectTypeValue =
   | 'mobile-app'
   | 'app-website'
   | 'saas'
+  | 'custom-software'
+  | 'iot'
+  | 'wordpress'
   | 'ui-ux'
   | 'other';
 
@@ -76,7 +79,7 @@ export const packages: Package[] = [
     name: 'Premium Digital Product',
     bestFor:
       'Best for: SaaS platforms, marketplaces, dashboards, business automation, and scalable systems.',
-    price: '৳300k+',
+    price: '৳300,000',
     features: [
       'Complete product planning',
       'Advanced UI/UX design system',
@@ -96,6 +99,9 @@ export const projectTypeOptions: { value: ProjectTypeValue; label: string }[] = 
   { value: 'mobile-app', label: 'Mobile app' },
   { value: 'app-website', label: 'App + Website' },
   { value: 'saas', label: 'SaaS or web platform' },
+  { value: 'custom-software', label: 'Custom software' },
+  { value: 'iot', label: 'IoT and embedded systems' },
+  { value: 'wordpress', label: 'WordPress website' },
   { value: 'ui-ux', label: 'UI/UX design' },
   { value: 'other', label: 'Something else' },
 ];
@@ -104,7 +110,7 @@ export const budgetOptions: { value: BudgetValue; label: string }[] = [
   { value: 'under-80k', label: 'Below ৳80,000' },
   { value: '80k-150k', label: '৳80,000 to ৳150,000' },
   { value: '150k-300k', label: '৳150,000 to ৳300,000' },
-  { value: '300k-plus', label: '৳300,000+' },
+  { value: '300k-plus', label: 'Above ৳300,000' },
   { value: 'not-sure', label: 'Not sure yet' },
 ];
 

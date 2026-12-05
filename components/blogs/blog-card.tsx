@@ -82,7 +82,7 @@ export const BlogFeatured = ({ post }: { post: BlogSummary }) => (
       </div>
       <div className="flex flex-col justify-center p-6 sm:p-10 lg:px-12">
         <Meta post={post} size="md" />
-        <h2 className="mt-3 text-3xl leading-tight font-medium tracking-tight text-white sm:text-4xl lg:text-5xl lg:leading-tight">
+        <h2 className="mt-3 type-h2 text-white">
           <Link
             href={`/blogs/${post.slug}`}
             className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-brand"

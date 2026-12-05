@@ -28,12 +28,21 @@ import createJob from '@/actions/jobs/create-job';
 import { updateJob } from '@/actions/jobs/update-job-by-id';
 import MarkdownField from '@/components/admin/shared/markdown-field';
 import { slugify, type ActionResult } from '@/components/admin/shared/form-utils';
-import { jobDepartments, jobSchema, jobTypes, type JobFormValues } from './schema';
+import {
+  jobCompensations,
+  jobDepartments,
+  jobSchema,
+  jobTypes,
+  type JobFormValues,
+} from './schema';
 
 type Props = {
   id?: string;
   /** `type` may be a legacy value outside the list; the form then asks for a valid one. */
-  initial?: Partial<Omit<JobFormValues, 'type'>> & { type?: string };
+  initial?: Partial<Omit<JobFormValues, 'type' | 'compensation'>> & {
+    type?: string;
+    compensation?: string;
+  };
 };
 
 export default function JobForm({ id, initial }: Props) {
@@ -49,6 +58,7 @@ export default function JobForm({ id, initial }: Props) {
       slug: initial?.slug ?? '',
       department: initial?.department ?? 'engineering',
       type: initialType ?? 'Full-time',
+      compensation: jobCompensations.find((c) => c === initial?.compensation) ?? 'Not shown',
       location: initial?.location ?? '',
       jobDescription: initial?.jobDescription ?? '',
     },
@@ -197,6 +207,33 @@ export default function JobForm({ id, initial }: Props) {
                 {initial?.type && !initialType && (
                   <FormDescription>Previously saved as “{initial.type}”.</FormDescription>
                 )}
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="compensation"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Compensation</FormLabel>
+                <Select onValueChange={field.onChange} value={field.value}>
+                  <FormControl>
+                    <SelectTrigger className="w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    {jobCompensations.map((c) => (
+                      <SelectItem key={c} value={c}>
+                        {c}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FormDescription>
+                  Shown next to the job type, so applicants know before they apply.
+                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}

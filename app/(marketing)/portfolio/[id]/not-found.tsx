@@ -8,7 +8,7 @@ const ProjectNotFound = () => (
       className="mx-auto size-10 text-brand motion-safe:animate-float"
       aria-hidden
     />
-    <h1 className="mt-6 text-3xl font-semibold text-white sm:text-4xl">
+    <h1 className="mt-6 type-h2 text-white">
       Project not found
     </h1>
     <p className="mx-auto mt-4 max-w-md text-body">

@@ -1,5 +1,6 @@
 import * as z from 'zod';
 import { imageUrlField } from '@/components/admin/shared/form-utils';
+import { normalizeCategory, TECH_STACK_MAX, TECH_TAG_MAX_LENGTH } from '@/lib/project-meta';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const isEmailOrWebUrl = (value: string) => {
@@ -37,6 +38,24 @@ export const projectSchema = z.object({
     .max(300, 'Contact is too long')
     .refine(isEmailOrWebUrl, 'Use an email address or a link starting with https://'),
   coverImage: imageUrlField,
+  /** Empty means "work it out from the title". */
+  category: z
+    .string()
+    .trim()
+    .refine((v) => v === '' || normalizeCategory(v) !== '', 'Select a valid category'),
+  /** Comma separated, e.g. "Next.js, Firebase". */
+  techStack: z
+    .string()
+    .trim()
+    .max(240, 'Tech stack is too long')
+    .refine(
+      (v) => v.split(',').filter((t) => t.trim()).length <= TECH_STACK_MAX,
+      `List at most ${TECH_STACK_MAX} technologies`,
+    )
+    .refine(
+      (v) => v.split(',').every((t) => t.trim().length <= TECH_TAG_MAX_LENGTH),
+      `Keep each technology under ${TECH_TAG_MAX_LENGTH} characters`,
+    ),
 });
 
 export type ProjectFormValues = z.infer<typeof projectSchema>;

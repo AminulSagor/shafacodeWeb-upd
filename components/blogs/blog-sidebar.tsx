@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Newspaper } from "lucide-react";
 import { formatDate, type BlogSummary } from "./blog-utils";
+import { Button } from "@/components/ui/button";
 
 const BlogSidebar = ({ related }: { related: BlogSummary[] }) => (
   <aside className="flex flex-col gap-8 lg:sticky lg:top-32">
@@ -19,13 +20,12 @@ const BlogSidebar = ({ related }: { related: BlogSummary[] }) => (
         Let&apos;s discuss your project architecture and build a reliable
         roadmap.
       </p>
-      <Link
-        href="/contact"
-        className="group mt-6 flex items-center justify-center gap-2 rounded border border-brand py-3 text-sm font-medium tracking-wider text-brand transition-colors duration-300 hover:bg-brand hover:text-brand-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-panel"
-      >
-        Free Consultation
-        <ArrowRight className="size-3.5 transition-transform duration-300 motion-safe:group-hover:translate-x-1" />
-      </Link>
+      <Button asChild variant="outline-dark" size="xl" className="group mt-6 w-full">
+        <Link href="/contact">
+          Free Consultation
+          <ArrowRight className="size-3.5 transition-transform duration-300 motion-safe:group-hover:translate-x-1" />
+        </Link>
+      </Button>
     </div>
 
     {related.length > 0 && (

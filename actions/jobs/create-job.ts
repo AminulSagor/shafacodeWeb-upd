@@ -28,6 +28,7 @@ const createJob = async (input: unknown): Promise<ActionResult<{ id: string }>> 
       slug: v.slug,
       department: v.department,
       type: v.type,
+      compensation: v.compensation,
       location: v.location,
       jobDescription: v.jobDescription,
       createdAt: now,

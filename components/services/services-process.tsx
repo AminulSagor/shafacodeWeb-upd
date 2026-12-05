@@ -1,5 +1,4 @@
 import type { CSSProperties } from 'react';
-import { cn } from '@/lib/utils';
 
 const steps = [
   {
@@ -36,7 +35,7 @@ export function ServicesProcess() {
         <div className="text-center">
           <h2
             data-reveal
-            className={cn('font-heading', 'text-4xl font-medium leading-tight text-white sm:text-5xl')}
+            className="type-h2 text-white"
           >
             How We Turn Services Into Real Products
           </h2>

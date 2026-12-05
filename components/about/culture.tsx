@@ -9,7 +9,7 @@ const Culture = () => (
   <section className="px-4 pb-24 pt-12 sm:px-6 lg:pb-30 lg:pt-16">
     <h2
       data-reveal
-      className="font-heading text-center text-3xl font-medium tracking-tight sm:text-5xl sm:leading-14.5"
+      className="text-center type-h2"
     >
       Our Culture &amp; Methodology
     </h2>

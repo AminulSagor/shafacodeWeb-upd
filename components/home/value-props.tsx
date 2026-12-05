@@ -16,9 +16,9 @@ const card =
 
 const ValueProps = () => {
   return (
-    <section className="px-4 py-24">
+    <section className="px-4 py-16 lg:py-20">
       <div className="mx-auto max-w-3xl text-center">
-        <h2 data-reveal className="text-4xl font-medium leading-tight sm:text-5xl">
+        <h2 data-reveal className="type-h2">
           Get your Software
           <em className="block font-normal text-brand/90">Without the Guesswork</em>
         </h2>

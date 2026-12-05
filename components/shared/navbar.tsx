@@ -16,13 +16,14 @@ import {
 } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { site } from '@/data/site';
 
 const navLinks = [
   { label: 'Home', href: '/' },
   { label: 'Services', href: '/services' },
   { label: 'Portfolio', href: '/portfolio' },
   { label: 'Packages', href: '/packages' },
-  { label: 'Career', href: '/careers' },
+  { label: 'Careers', href: '/careers' },
   { label: 'Blog', href: '/blogs' },
 ];
 
@@ -137,13 +138,13 @@ export function Navbar() {
                     <p className="mb-1 mt-4 font-medium text-slate-300">
                       Call Us:
                     </p>
-                    <Link
-                      href="tel:+8801540233587"
+                    <a
+                      href={`tel:${site.phone}`}
                       className="font-semibold text-brand"
                       onClick={() => setOpen(false)}
                     >
-                      +8801540233587
-                    </Link>
+                      {site.phoneDisplay}
+                    </a>
                   </div>
                 </SheetHeader>
               </SheetContent>

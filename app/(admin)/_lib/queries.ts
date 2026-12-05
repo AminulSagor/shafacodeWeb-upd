@@ -1,5 +1,6 @@
 import { db } from '@/db/firebase-admin';
 import { isValidDocId } from '@/components/admin/shared/form-utils';
+import { normalizeCategory, parseTechStack } from '@/lib/project-meta';
 
 /**
  * Admin-only reads. Unlike the public getters these throw on Firestore errors,
@@ -31,6 +32,10 @@ export type AdminProject = {
   client: string;
   contact: string;
   coverImage: string;
+  /** Empty when the public site works it out from the title. */
+  category: string;
+  /** Comma separated, as the form edits it. */
+  techStack: string;
   status: 'in-progress' | 'delivered';
   createdAt: string;
   updatedAt: string;
@@ -44,6 +49,8 @@ const toProject = (id: string, d: Data): AdminProject => ({
   client: str(d?.client),
   contact: str(d?.contactEmail) || str(d?.contact),
   coverImage: str(d?.coverImage),
+  category: normalizeCategory(d?.category),
+  techStack: parseTechStack(d?.techStack).join(', '),
   status: d?.status === 'delivered' ? 'delivered' : 'in-progress',
   createdAt: toIso(d?.createdAt),
   updatedAt: toIso(d?.updatedAt),
@@ -109,6 +116,7 @@ export type AdminJob = {
   slug: string;
   department: string;
   type: string;
+  compensation: string;
   location: string;
   jobDescription: string;
   createdAt: string;
@@ -121,6 +129,7 @@ const toJob = (id: string, d: Data): AdminJob => ({
   slug: str(d?.slug),
   department: str(d?.department),
   type: str(d?.type),
+  compensation: str(d?.compensation),
   location: str(d?.location),
   // Very old docs used `description`.
   jobDescription: str(d?.jobDescription) || str(d?.description),

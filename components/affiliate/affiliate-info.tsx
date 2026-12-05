@@ -34,7 +34,7 @@ const AffiliateInfo = () => {
         <div className="mx-auto max-w-280">
           <h2
             data-reveal
-            className="text-center text-4xl font-medium leading-tight tracking-tight sm:text-5xl sm:leading-14.5"
+            className="text-center type-h2"
           >
             How It Works
           </h2>
@@ -85,7 +85,7 @@ const AffiliateInfo = () => {
           />
           <div className="relative flex flex-col items-center gap-10 md:flex-row">
             <div className="md:w-88.5 md:shrink-0">
-              <h2 className="text-4xl font-medium leading-tight tracking-tight sm:text-5xl sm:leading-14.5">
+              <h2 className="type-h2">
                 Transparent Earnings
               </h2>
               <p className="mt-4 text-base leading-6 text-body">

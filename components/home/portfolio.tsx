@@ -2,18 +2,20 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, FolderOpen } from 'lucide-react';
 import PortfolioCard from './showcase-card';
-import type { Project } from '@/actions/projects/get-projects';
+import type { PublicProject } from '@/actions/projects/get-project-fields';
 
-const PortfolioSection = ({ projects }: { projects: Project[] }) => {
-  // Delivered work first, then the rest; the home page shows six at most.
+const PortfolioSection = ({ projects }: { projects: PublicProject[] }) => {
+  // Delivered work first, then the rest. Six at most, and full rows of three
+  // once there are three or more, so the grid never ends on a lone card.
+  const count = projects.length >= 6 ? 6 : projects.length >= 3 ? 3 : projects.length;
   const featured = [...projects]
     .sort((a, b) => Number(b.status === 'delivered') - Number(a.status === 'delivered'))
-    .slice(0, 6);
+    .slice(0, count);
 
   return (
     <section
       id="portfolio"
-      className="scroll-mt-20 bg-[linear-gradient(to_bottom,transparent,rgba(60,90,10,0.35)_80%,transparent)] px-4 py-24"
+      className="scroll-mt-20 bg-[linear-gradient(to_bottom,transparent,rgba(60,90,10,0.35)_80%,transparent)] px-4 py-16 lg:py-20"
     >
       <div className="mx-auto max-w-6xl">
         <div className="text-center">
@@ -24,7 +26,7 @@ const PortfolioSection = ({ projects }: { projects: Project[] }) => {
             <FolderOpen className="h-3.5 w-3.5" />
             Featured Showcases
           </span>
-          <h2 data-reveal className="mt-5 text-4xl font-medium sm:text-5xl">
+          <h2 data-reveal className="mt-5 type-h2">
             Recent Work That Shows How We Think
           </h2>
           <p
@@ -45,11 +47,7 @@ const PortfolioSection = ({ projects }: { projects: Project[] }) => {
                 data-reveal
                 style={{ '--reveal-delay': `${(i % 3) * 110}ms` } as React.CSSProperties}
               >
-                <PortfolioCard
-                  title={project.title}
-                  client={project.client}
-                  href={`/portfolio/${project.id}`}
-                />
+                <PortfolioCard project={project} />
               </div>
             ))}
           </div>
@@ -58,9 +56,9 @@ const PortfolioSection = ({ projects }: { projects: Project[] }) => {
         )}
 
         <div className="mt-10 text-center">
-          <Button asChild variant="brand" className="group h-12 px-8">
+          <Button asChild variant="brand" size="xl" className="group">
             <Link href="/portfolio">
-              <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+              <ArrowRight className="size-4 transition-transform duration-300 motion-safe:group-hover:translate-x-1" />
               View All
             </Link>
           </Button>

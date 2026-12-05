@@ -11,6 +11,7 @@ export type JobListItem = {
   slug: string;
   department: string;
   type: string;
+  compensation: string;
   location: string;
 };
 
@@ -39,7 +40,7 @@ const JobList = ({ jobs }: { jobs: JobListItem[] }) => {
       <div className="flex flex-col gap-6 border-b border-white/10 pb-8 md:flex-row md:items-end md:justify-between">
         <h2
           data-reveal
-          className="text-4xl font-semibold leading-tight tracking-tight sm:text-5xl sm:leading-18"
+          className="type-h2"
         >
           Open <span className="text-brand">Positions</span>
         </h2>
@@ -115,7 +116,7 @@ const JobList = ({ jobs }: { jobs: JobListItem[] }) => {
                     {job.title}
                   </h3>
                   <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm uppercase leading-5 tracking-wider text-body">
-                    {[capitalizeWords(job.department), job.location, job.type]
+                    {[capitalizeWords(job.department), job.location, job.type, job.compensation]
                       .filter(Boolean)
                       .map((m, k) => (
                         <span key={k} className="flex items-center gap-3">

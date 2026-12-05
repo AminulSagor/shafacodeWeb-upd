@@ -1,5 +1,6 @@
 import { db } from "@/db/firebase-admin";
 import { unstable_noStore as noStore } from "next/cache";
+import { visibleCompensation } from "@/lib/job-meta";
 
 export interface Job {
   id: string;
@@ -7,6 +8,8 @@ export interface Job {
   slug: string;
   department: string;
   type: string;
+  /** "Paid", "Paid stipend", "Unpaid", or empty when not stated. */
+  compensation: string;
   location: string;
   jobDescription: string;
 }
@@ -23,6 +26,7 @@ export const getJobs = async () => {
         slug: data.slug || "",
         department: data.department || "",
         type: data.type || "",
+        compensation: visibleCompensation(data.compensation),
         location: data.location || "",
         jobDescription: data.jobDescription || "",
       };

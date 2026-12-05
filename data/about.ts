@@ -1,3 +1,5 @@
+import { site } from './site';
+
 /**
  * About page content. Figma: Old Design > About Us Page (1:1315).
  * Icons are the exact Figma exports in /public/about (lime fill).
@@ -65,7 +67,8 @@ export const founder: TeamMember = {
   bio: "Passionate about building scalable solutions and driving technological innovation. Sagor focuses on architecting resilient systems that power business growth, and his commitment to transparent, high-quality development forms the cornerstone of ShafaCode's engineering culture.",
   photo: null,
   links: [
-    { label: 'LinkedIn', href: 'https://www.linkedin.com/company/shafacodedotcom/' },
+    // Company page: say so on the button. Swap in the personal profile when ready.
+    { label: 'ShafaCode on LinkedIn', href: site.linkedin },
   ],
 };
 

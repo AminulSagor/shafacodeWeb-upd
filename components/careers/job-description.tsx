@@ -6,12 +6,12 @@ import remarkGfm from 'remark-gfm';
 // (no rehype-raw), and react-markdown strips unsafe URL schemes.
 const components: Components = {
   h1: ({ children }) => (
-    <h2 className="mt-4 border-t border-white/10 pt-8 first:mt-0 text-4xl font-medium leading-tight tracking-tight text-white first:border-0 first:pt-0 sm:text-5xl">
+    <h2 className="mt-4 border-t border-white/10 pt-8 first:mt-0 type-h2 text-white first:border-0 first:pt-0">
       {children}
     </h2>
   ),
   h2: ({ children }) => (
-    <h2 className="mt-4 border-t border-white/10 pt-8 first:mt-0 text-4xl font-medium leading-tight tracking-tight text-white first:border-0 first:pt-0 sm:text-5xl sm:leading-14.5">
+    <h2 className="mt-4 border-t border-white/10 pt-8 first:mt-0 type-h2 text-white first:border-0 first:pt-0">
       {children}
     </h2>
   ),

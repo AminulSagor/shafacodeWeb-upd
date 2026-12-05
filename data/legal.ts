@@ -4,10 +4,12 @@
  * **bold**. Have a lawyer review this copy before relying on it.
  */
 
+import { site } from './site';
+
 export const legalCompany = {
   name: 'ShafaCode',
   location: 'Barishal, Bangladesh',
-  email: 'aminulislamsagor@shafacode.com',
+  email: site.email,
   website: 'shafacode.com',
 };
 

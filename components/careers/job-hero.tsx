@@ -1,17 +1,20 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { Banknote } from 'lucide-react';
 import capitalizeWords from '@/helper/capitalized-words';
 
 type Props = {
   title: string;
   department: string;
   type: string;
+  /** "Paid", "Paid stipend", "Unpaid", or empty. */
+  compensation?: string;
   location: string;
   applyHref: string;
 };
 
 /** Job hero shared by the job details and apply pages (Figma 1:3451). */
-const JobHero = ({ title, department, type, location, applyHref }: Props) => {
+const JobHero = ({ title, department, type, compensation, location, applyHref }: Props) => {
   const dept = capitalizeWords(department);
   const chips = [
     { icon: '/careers/chip-type.svg', w: 16.667, h: 15.833, text: type },
@@ -53,12 +56,12 @@ const JobHero = ({ title, department, type, location, applyHref }: Props) => {
 
         <h1
           data-reveal
-          className="max-w-224 pt-4 text-4xl font-semibold leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl lg:leading-17.5"
+          className="max-w-224 pt-4 type-h1 text-white"
         >
           {title}
         </h1>
 
-        {chips.length > 0 && (
+        {(chips.length > 0 || compensation) && (
           <ul
             data-reveal
             style={{ '--reveal-delay': '100ms' } as React.CSSProperties}
@@ -73,6 +76,12 @@ const JobHero = ({ title, department, type, location, applyHref }: Props) => {
                 {c.text}
               </li>
             ))}
+            {compensation && (
+              <li className="flex items-center gap-2 rounded-full border border-brand/30 bg-white/10 px-4.25 py-2.25 text-base leading-6 text-zinc-200 shadow-md shadow-brand/10">
+                <Banknote className="size-4 text-brand" aria-hidden />
+                {compensation}
+              </li>
+            )}
           </ul>
         )}
 

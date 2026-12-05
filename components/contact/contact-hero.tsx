@@ -6,7 +6,7 @@ const ContactHero = () => (
     <div className="mx-auto max-w-224">
       <h1
         data-reveal
-        className="text-4xl font-semibold leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl"
+        className="type-h1 text-white"
       >
         Tell Us What You Want to <span className="text-brand">Build</span>
       </h1>

@@ -55,7 +55,7 @@ const WhyWorkWithUs = () => {
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
           <h2
             data-reveal
-            className="max-w-180 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl lg:text-6xl lg:leading-none lg:tracking-tighter"
+            className="max-w-180 type-h2"
           >
             Elevate your craft in an environment built for{' '}
             <em className="font-normal text-brand">excellence.</em>

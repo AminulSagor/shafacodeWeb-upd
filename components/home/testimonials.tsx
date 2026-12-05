@@ -13,9 +13,9 @@ const initials = (name: string) =>
 
 const Testimonials = () => {
   return (
-    <section className="bg-gradient-to-b from-transparent via-[#1b2a0c]/60 to-transparent px-4 py-24">
+    <section className="bg-gradient-to-b from-transparent via-[#1b2a0c]/60 to-transparent px-4 py-16 lg:py-20">
       <div className="mx-auto max-w-3xl text-center">
-        <h2 data-reveal className="text-4xl font-medium sm:text-5xl">
+        <h2 data-reveal className="type-h2">
           What Clients Say
           <em className="block text-brand">About Working With Us</em>
         </h2>
@@ -28,7 +28,7 @@ const Testimonials = () => {
         </p>
       </div>
 
-      <div className="mx-auto mt-14 grid max-w-5xl gap-6 md:grid-cols-6">
+      <div className="mx-auto mt-12 grid max-w-5xl gap-6 md:grid-cols-6">
         {testimonials.map((t, i) => (
           <figure
             key={t.name}
@@ -40,7 +40,7 @@ const Testimonials = () => {
             <blockquote className="mt-4 flex-1 text-lg font-medium leading-snug">
               &ldquo;{t.quote}&rdquo;
             </blockquote>
-            <figcaption className="mt-10 flex items-center gap-3">
+            <figcaption className="mt-8 flex items-center gap-3">
               <span className="grid h-10 w-10 place-items-center rounded-full border-2 border-brand/60 bg-panel text-xs font-semibold text-brand">
                 {initials(t.name)}
               </span>
@@ -56,7 +56,7 @@ const Testimonials = () => {
       {SHOW_VIDEO_STORIES && (
         <>
           <div className="mx-auto mt-28 max-w-3xl text-center">
-            <h2 className="text-4xl font-medium sm:text-5xl">
+            <h2 className="type-h2">
               Video Success <span className="text-brand">Stories</span>
             </h2>
             <p className="mt-4 text-body">See the impact of ShafaCode engineering in action.</p>

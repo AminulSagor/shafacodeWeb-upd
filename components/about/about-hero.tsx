@@ -8,7 +8,7 @@ const AboutHero = () => (
     <div className="mx-auto flex max-w-256 flex-col items-center">
       <h1
         data-reveal
-        className="font-heading text-4xl font-medium leading-tight tracking-tight sm:text-5xl sm:leading-12.5 sm:tracking-tighter"
+        className="type-h1"
       >
         A Transparent{' '}
         <br className="hidden sm:block" />
@@ -21,7 +21,7 @@ const AboutHero = () => (
       <p
         data-reveal
         style={revealDelay(120)}
-        className="mt-6 max-w-190 font-heading text-lg font-light leading-7 text-body/80 sm:text-xl"
+        className="mt-6 max-w-190 type-lead"
       >
         ShafaCode is a software development and digital product agency helping
         businesses design, build, and launch reliable websites, apps, SaaS

@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import Image from 'next/image';
-import { Facebook, MapPin, Phone } from 'lucide-react';
+import { Facebook, Linkedin, MapPin, Phone } from 'lucide-react';
+import { mailto, site } from '@/data/site';
 
 type ContactLink = {
   label: string;
@@ -17,32 +18,33 @@ const figmaIcon = (src: string, width: number, height: number) => (
 const contactLinks: ContactLink[] = [
   {
     label: 'WhatsApp',
-    value: '+880 1540-233587',
-    href: 'https://wa.me/8801540233587',
+    value: site.phoneDisplay,
+    href: site.whatsapp,
     icon: figmaIcon('/contact/whatsapp-chat.svg', 20, 20),
   },
   {
     label: 'Email',
+    // <wbr> lets a long address wrap after the @ instead of overflowing.
     value: (
       <>
-        aminulislamsagor@
+        {site.email.split('@')[0]}@
         <wbr />
-        shafacode.com
+        {site.email.split('@')[1]}
       </>
     ),
-    href: 'mailto:aminulislamsagor@shafacode.com',
+    href: mailto(),
     icon: figmaIcon('/contact/mail.svg', 20, 16),
   },
   {
     label: 'LinkedIn',
-    value: '@shafacodedotcom',
-    href: 'https://www.linkedin.com/company/shafacodedotcom/',
-    icon: figmaIcon('/contact/linkedin-briefcase.svg', 20, 19),
+    value: site.linkedinHandle,
+    href: site.linkedin,
+    icon: <Linkedin className="size-5 text-brand" aria-hidden />,
   },
   {
     label: 'Facebook',
     value: 'ShafaCode on Facebook',
-    href: 'https://www.facebook.com/profile.php?id=61580938442647',
+    href: site.facebook,
     icon: <Facebook className="size-5 text-brand" aria-hidden />,
   },
 ];
@@ -100,20 +102,20 @@ const ContactSidebar = () => (
 
         <div className="relative mt-6 flex flex-col gap-3 border-t border-white/10 pt-5 text-sm text-body">
           <a
-            href="tel:+8801540233587"
+            href={`tel:${site.phone}`}
             className="inline-flex items-center gap-2 rounded-md outline-none transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-brand/40"
           >
             <Phone className="size-4 text-brand" aria-hidden />
-            Call +880 1540-233587
+            Call {site.phoneDisplay}
           </a>
           <a
-            href="https://www.google.com/maps/search/?api=1&query=Swarupkathi%2C%20Barishal%2C%20Bangladesh"
+            href={site.mapUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-md outline-none transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-brand/40"
           >
             <MapPin className="size-4 text-brand" aria-hidden />
-            Barishal, Swarupkathi (Bangladesh)
+            {site.address}
           </a>
         </div>
       </div>

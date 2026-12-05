@@ -7,10 +7,10 @@ const WhyChooseUs = () => {
   return (
     <section
       id="why-us"
-      className="scroll-mt-20 bg-[radial-gradient(ellipse_70%_45%_at_50%_30%,rgba(130,190,20,0.55),transparent_75%)] px-4 py-24"
+      className="scroll-mt-20 bg-[radial-gradient(ellipse_70%_45%_at_50%_30%,rgba(130,190,20,0.55),transparent_75%)] px-4 py-16 lg:py-20"
     >
       <div className="mx-auto max-w-3xl text-center">
-        <h2 data-reveal className="text-4xl font-medium sm:text-5xl">
+        <h2 data-reveal className="type-h2">
           Why Businesses Choose <em className="text-brand/80">ShafaCode</em>
         </h2>
         <p

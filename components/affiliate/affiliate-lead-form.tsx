@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import toast from 'react-hot-toast';
 import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 const affiliateFormSchema = z.object({
   fullName: z
@@ -108,7 +109,7 @@ const AffiliateLeadForm = () => {
       ) : (
         <>
           <div className="flex flex-col gap-2 text-center">
-            <h2 className="text-4xl font-medium leading-tight tracking-tight sm:text-5xl sm:leading-14.5">
+            <h2 className="type-h2">
               Join the Network
             </h2>
             <p className="text-base leading-6 text-body">
@@ -152,11 +153,7 @@ const AffiliateLeadForm = () => {
               </div>
             )}
 
-            <button
-              type="submit"
-              disabled={busy}
-              className="inline-flex w-full items-center justify-center gap-2 rounded bg-brand px-8 py-4 text-sm font-medium leading-3.5 tracking-wide text-brand-ink shadow-lg shadow-brand/20 transition-[box-shadow,transform,opacity] duration-300 hover:shadow-brand-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-panel disabled:cursor-wait disabled:opacity-70 motion-safe:hover:-translate-y-0.5"
-            >
+            <Button type="submit" variant="brand" size="xl" disabled={busy} className="w-full">
               {busy ? (
                 <>
                   <Loader2 className="size-4 animate-spin" aria-hidden />
@@ -165,7 +162,7 @@ const AffiliateLeadForm = () => {
               ) : (
                 'Submit Application'
               )}
-            </button>
+            </Button>
           </form>
         </>
       )}

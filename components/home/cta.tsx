@@ -12,7 +12,7 @@ const CtaSection = () => {
   return (
     <section
       id="contact"
-      className="scroll-mt-20 bg-[radial-gradient(ellipse_70%_60%_at_100%_100%,rgba(110,150,10,0.45),transparent_70%)] px-4 py-24"
+      className="scroll-mt-20 bg-[radial-gradient(ellipse_70%_60%_at_100%_100%,rgba(110,150,10,0.45),transparent_70%)] px-4 py-16 lg:py-24"
     >
       <div className="mx-auto max-w-4xl text-center">
         <span
@@ -22,7 +22,7 @@ const CtaSection = () => {
           <span className="h-2 w-2 rounded-full bg-brand" />
           Start Your Journey
         </span>
-        <h2 data-reveal className="mt-8 text-5xl font-semibold leading-tight sm:text-6xl">
+        <h2 data-reveal className="mt-8 type-h1">
           Have an Idea? Let&apos;s Build It
           <span className="block text-brand">
             Clearly <span className="text-white">and</span> Reliably.
@@ -44,7 +44,7 @@ const CtaSection = () => {
           <Button asChild variant="brand" size="xl" className="group w-full px-7 sm:w-auto">
             <Link href="/contact">
               Book a Free Consultation
-              <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+              <ArrowRight className="size-4 transition-transform duration-300 motion-safe:group-hover:translate-x-1" />
             </Link>
           </Button>
           <Button asChild variant="outline-dark" size="xl" className="w-full px-7 sm:w-auto">
@@ -52,7 +52,7 @@ const CtaSection = () => {
           </Button>
         </div>
 
-        <ul className="mt-16 flex flex-wrap items-center justify-center gap-x-10 gap-y-6 text-sm text-slate-400">
+        <ul className="mt-12 flex flex-wrap items-center justify-center gap-x-10 gap-y-6 text-sm text-slate-400">
           {trust.map(({ icon: Icon, label }, i) => (
             <li
               key={label}

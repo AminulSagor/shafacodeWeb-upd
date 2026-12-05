@@ -25,6 +25,7 @@ export default async function EditJobPage({ params }: { params: Promise<{ slug: 
           slug: job.slug,
           department: job.department,
           type: job.type,
+          compensation: job.compensation,
           location: job.location,
           jobDescription: job.jobDescription,
         }}

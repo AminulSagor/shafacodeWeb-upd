@@ -1,5 +1,4 @@
 import type { CSSProperties } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { PublicProject } from "@/actions/projects/get-project-fields";
@@ -34,12 +33,6 @@ export const StatusBadge = ({
   );
 };
 
-const STACK_ICONS = [
-  { src: "/portfolio/icon-code.svg", w: 20, h: 12 },
-  { src: "/portfolio/icon-server.svg", w: 18, h: 19 },
-  { src: "/portfolio/icon-cloud.svg", w: 22, h: 16 },
-];
-
 const PortfolioCard = ({
   project,
   index,
@@ -72,7 +65,10 @@ const PortfolioCard = ({
       </div>
 
       <div className="flex flex-1 flex-col px-4 pt-4">
-        <h3 className="text-2xl leading-tight font-bold text-white sm:text-3xl">
+        <p className="text-xs font-medium tracking-wider text-brand uppercase">
+          {project.category}
+        </p>
+        <h3 className="mt-1 text-2xl leading-tight font-bold text-white sm:text-3xl">
           <Link
             href={`/portfolio/${project.id}`}
             className="after:absolute after:inset-0 after:rounded-3xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-brand"
@@ -91,19 +87,23 @@ const PortfolioCard = ({
             {project.description}
           </p>
         </div>
-        <div className="mt-6 flex items-center justify-between pt-2">
-          <span className="flex items-center gap-2" aria-hidden>
-            {STACK_ICONS.map((icon) => (
-              <Image
-                key={icon.src}
-                src={icon.src}
-                alt=""
-                width={icon.w}
-                height={icon.h}
-              />
-            ))}
-          </span>
-          <span className="inline-flex items-center gap-2 font-medium tracking-wider text-white transition-colors group-hover:text-brand">
+        <div className="mt-6 flex items-center justify-between gap-4 pt-2">
+          {project.techStack.length > 0 && (
+            <ul aria-label="Tech stack" className="flex min-w-0 flex-wrap gap-1.5">
+              {project.techStack.slice(0, 3).map((tech) => (
+                <li
+                  key={tech}
+                  className="rounded border border-white/10 bg-surface/60 px-2 py-0.5 text-xs text-body"
+                >
+                  {tech}
+                </li>
+              ))}
+            </ul>
+          )}
+          <span
+            aria-hidden
+            className="ml-auto inline-flex shrink-0 items-center gap-2 font-medium tracking-wider text-white transition-colors group-hover:text-brand"
+          >
             View Case Study
             <ArrowRight className="size-3.5 transition-transform duration-300 motion-safe:group-hover:translate-x-1" />
           </span>

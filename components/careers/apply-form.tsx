@@ -10,6 +10,7 @@ import toast from 'react-hot-toast';
 import { AlertCircle, CheckCircle2, FileText, Loader2, X } from 'lucide-react';
 import { supabase } from '@/lib/supabase-client';
 import createApply from '@/actions/apply/create-apply';
+import { Button } from '@/components/ui/button';
 
 const MAX_MB = 5;
 const ACCEPTED = {
@@ -236,12 +237,9 @@ const ApplyForm = ({ slug, jobTitle }: Props) => {
           Thank you for applying for <span className="text-white">{jobTitle}</span>.
           Our team reviews every application and will get back to you by email.
         </p>
-        <Link
-          href="/careers#open-positions"
-          className="mt-2 inline-flex items-center rounded-full border border-brand px-6 py-3 text-sm font-semibold uppercase tracking-wider text-brand transition-colors hover:bg-brand hover:text-brand-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-        >
-          See other roles
-        </Link>
+        <Button asChild variant="outline-dark" size="xl" className="mt-2">
+          <Link href="/careers#open-positions">See other roles</Link>
+        </Button>
       </div>
     );
   }
@@ -463,11 +461,7 @@ const ApplyForm = ({ slug, jobTitle }: Props) => {
       )}
 
       <div className="flex justify-end pt-4">
-        <button
-          type="submit"
-          disabled={busy}
-          className="group inline-flex w-full items-center justify-center gap-2 rounded bg-brand px-8 py-4 text-base font-bold text-brand-ring shadow-lg shadow-brand/20 transition-[transform,box-shadow,opacity] duration-300 hover:shadow-brand-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-wait disabled:opacity-70 motion-safe:hover:-translate-y-0.5 sm:w-auto"
-        >
+        <Button type="submit" variant="brand" size="xl" disabled={busy} className="group w-full sm:w-auto">
           {busy ? (
             <>
               <Loader2 className="size-4 animate-spin" aria-hidden />
@@ -485,7 +479,7 @@ const ApplyForm = ({ slug, jobTitle }: Props) => {
               />
             </>
           )}
-        </button>
+        </Button>
       </div>
     </form>
   );

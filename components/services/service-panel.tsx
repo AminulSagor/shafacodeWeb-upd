@@ -34,7 +34,7 @@ export function ServicePanel({ service, headingLevel: Heading, headingId }: Prop
         id={headingId}
         data-reveal
         style={delay(60)}
-        className={cn('font-heading', 'text-4xl font-medium leading-tight text-white sm:text-5xl')}
+        className="type-h2 text-white"
       >
         {detail.heading}
       </Heading>
@@ -65,7 +65,7 @@ export function ServicePanel({ service, headingLevel: Heading, headingId }: Prop
           {detail.bestFor.map((item) => (
             <li
               key={item}
-              className="rounded-full bg-white/9 px-3 py-1 text-sm font-medium leading-3.5 tracking-wider text-body"
+              className="rounded-full bg-white/9 px-3 py-1 text-sm font-medium leading-5 text-body"
             >
               {item}
             </li>
@@ -75,15 +75,13 @@ export function ServicePanel({ service, headingLevel: Heading, headingId }: Prop
 
       <div data-reveal style={delay(300)} className="mt-4 border-t border-white/10 pt-4.25">
         <h3 className={label}>Tech stack</h3>
-        <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-4 text-sm font-medium leading-3.5 tracking-wider text-body/70">
-          {detail.techStack.map((item, i) => (
-            <li key={item}>
+        <ul className="mt-3 flex flex-wrap gap-2">
+          {detail.techStack.map((item) => (
+            <li
+              key={item}
+              className="rounded-full border border-white/10 px-3 py-1 text-sm font-medium leading-5 text-body"
+            >
               {item}
-              {i < detail.techStack.length - 1 && (
-                <span aria-hidden className="ml-4">
-                  •
-                </span>
-              )}
             </li>
           ))}
         </ul>

@@ -1,4 +1,5 @@
 import * as z from 'zod';
+import { jobCompensations } from '@/lib/job-meta';
 import { slugField } from '@/components/admin/shared/form-utils';
 
 export const jobDepartments = [
@@ -11,6 +12,9 @@ export const jobDepartments = [
 
 export const jobTypes = ['Full-time', 'Part-time', 'Contract', 'Internship'] as const;
 
+/** Shown beside the job type on the careers pages; the first one shows nothing. */
+export { jobCompensations };
+
 /** Shared by the job form (client) and the create/update actions (server). */
 export const jobSchema = z.object({
   title: z
@@ -21,6 +25,7 @@ export const jobSchema = z.object({
   slug: slugField,
   department: z.string().trim().min(1, 'Department is required').max(60),
   type: z.enum(jobTypes, 'Select a job type'),
+  compensation: z.enum(jobCompensations, 'Select an option'),
   location: z
     .string()
     .trim()

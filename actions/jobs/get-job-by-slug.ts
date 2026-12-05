@@ -1,4 +1,5 @@
 import { db } from '@/db/firebase-admin';
+import { visibleCompensation } from '@/lib/job-meta';
 
 export const getJobBySlug = async (slug: string) => {
   try {
@@ -21,6 +22,7 @@ export const getJobBySlug = async (slug: string) => {
       slug: data?.slug || '',
       department: data?.department || '',
       type: data?.type || '',
+      compensation: visibleCompensation(data?.compensation),
       location: data?.location || '',
       jobDescription: data?.jobDescription || '',
     };

@@ -18,14 +18,14 @@ const PackagesPage = () => (
       <div className="mx-auto max-w-230">
         <h1
           data-reveal
-          className="text-3xl font-medium leading-tight text-white sm:text-4xl lg:text-5xl"
+          className="type-h1 text-white"
         >
           Need a <em className="text-brand">Budget Idea</em> Before Starting?
         </h1>
         <p
           data-reveal
           style={{ '--reveal-delay': '120ms' } as CSSProperties}
-          className="mx-auto mt-6 text-lg font-light leading-7 text-body/80 sm:text-xl"
+          className="mx-auto mt-6 type-lead"
         >
           Flexible packages for websites, apps, SaaS platforms, and complete digital
           product development. Final pricing depends on features, timeline,

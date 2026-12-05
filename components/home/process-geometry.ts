@@ -1,5 +1,5 @@
 /**
- * Geometry for the "Kinetic Methodology" octopus (Figma Old Design, node
+ * Geometry for the home page process diagram (Figma Old Design, node
  * 1:520, 1024 x 576). The six legs are the exact Figma curves (vector 1:602,
  * placed at 255,77), resampled by arc length so a wave can travel down them.
  * Pure math: the server renders the same first frame the client animates.
@@ -69,6 +69,37 @@ function sampleLeg(d: string): Pt[] {
 }
 
 export const LEGS: Pt[][] = FIGMA_LEGS.map(sampleLeg);
+
+/** Card width in canvas units (each card is a quarter of the canvas). */
+const CARD_W = VIEW.w / 4;
+/** Card height the Figma legs were drawn for. */
+const DESIGN_CARD_H = 176;
+/** Card height used for the first (server) frame, before cards are measured. */
+export const REST_CARD_H = 127;
+
+/**
+ * Where each leg meets its card, as a fraction of the card's width and
+ * height, taken from the Figma end points. Keeping the fraction (not the
+ * absolute point) lets the legs stay attached when the cards are shorter or
+ * taller than in Figma.
+ */
+const LEG_ANCHORS: Pt[] = LEGS.map((leg, i) => {
+  const end = leg[leg.length - 1];
+  const left = (CARD_BOXES[i].left / 100) * VIEW.w;
+  const top = (CARD_BOXES[i].top / 100) * VIEW.h;
+  return { x: (end.x - left) / CARD_W, y: (end.y - top) / DESIGN_CARD_H };
+});
+
+/**
+ * Offset that moves the end of leg `i` onto its card when the card is
+ * `cardH` canvas units tall. Zero when the card has the Figma height.
+ */
+export function tipCorrection(i: number, cardH: number): Pt {
+  const end = LEGS[i][LEGS[i].length - 1];
+  const top = (CARD_BOXES[i].top / 100) * VIEW.h;
+  const y = top + LEG_ANCHORS[i].y * cardH;
+  return { x: 0, y: y - end.y };
+}
 
 /** Unit normals of a polyline (perpendicular to the local direction). */
 export function normals(p: Pt[]): Pt[] {

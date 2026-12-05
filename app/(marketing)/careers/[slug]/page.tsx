@@ -34,6 +34,7 @@ const JobDetailsPage = async ({ params }: Params) => {
         title={job.title}
         department={job.department}
         type={job.type}
+        compensation={job.compensation}
         location={job.location}
         applyHref={applyHref}
       />

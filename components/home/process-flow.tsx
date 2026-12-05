@@ -3,13 +3,23 @@
 import * as React from 'react';
 import Image from 'next/image';
 
-import { CARD_BOXES, HUB, LEGS, VIEW, at, legPoints, taper, type Pt } from './process-geometry';
+import {
+  CARD_BOXES,
+  HUB,
+  LEGS,
+  REST_CARD_H,
+  VIEW,
+  at,
+  legPoints,
+  taper,
+  tipCorrection,
+  type Pt,
+} from './process-geometry';
 
 export type ProcessStep = {
   n: string;
   title: string;
   text: string;
-  tag: string;
   icon: string;
   iconW: number;
   iconH: number;
@@ -43,18 +53,21 @@ const body = (): Body => ({
 /** Rubber band: free near home, firmer the further it goes. */
 const elastic = (d: number) => Math.sign(d) * LIMIT * (1 - Math.exp(-Math.abs(d) / LIMIT));
 
+/** Leg ends for cards of the expected height, used until cards are measured. */
+const restTips = LEGS.map((_, i) => tipCorrection(i, REST_CARD_H));
+
 const restLegs = LEGS.map((_, i) =>
   legPoints(i, {
     t: 0,
     phase: PHASES[i],
     amp: AMP,
-    tip: { x: 0, y: 0 },
+    tip: restTips[i],
     root: { x: 0, y: 0 },
   }),
 );
 
 /**
- * Kinetic process octopus (Figma Old Design 1:520). Each Figma leg slithers
+ * Animated process diagram (Figma Old Design 1:520). Each Figma leg slithers
  * with a wave that runs from the hub to its card, a glowing signal travels
  * outward, legs reach for a nearby pointer, and a hovered card's leg grips
  * (thicker, brighter, calmer). Cards and the hub can be dragged and spring
@@ -78,6 +91,8 @@ export function ProcessFlow({ steps }: { steps: ProcessStep[] }) {
   });
   const bodies = React.useRef<Body[]>(steps.map(body));
   const hub = React.useRef<Body>(body());
+  /** Per leg: how far its end moves so it lands on the card as measured. */
+  const tips = React.useRef<Pt[]>(restTips);
 
   React.useEffect(() => {
     live.current.active = active;
@@ -96,12 +111,34 @@ export function ProcessFlow({ steps }: { steps: ProcessStep[] }) {
     let raf = 0;
     let visible = false;
 
+    /** Draws the legs at rest (no motion, or before the first frame). */
+    const paintRest = () => {
+      for (let i = 0; i < n; i++) {
+        const p = legPoints(i, {
+          t: 0,
+          phase: PHASES[i],
+          amp: AMP,
+          tip: tips.current[i],
+          root: { x: 0, y: 0 },
+        });
+        lines.current[i]?.setAttribute('d', taper(p, 2.6, 1));
+        glows.current[i]?.setAttribute('d', taper(p, 9, 2.5));
+      }
+    };
     const measure = () => {
-      live.current.scale = el.getBoundingClientRect().width / VIEW.w || 1;
+      const scale = el.getBoundingClientRect().width / VIEW.w || 1;
+      live.current.scale = scale;
+      // Cards are shorter than in Figma; keep every leg ending on its card.
+      tips.current = LEGS.map((_, i) => {
+        const h = cards.current[i]?.offsetHeight;
+        return tipCorrection(i, h ? h / scale : REST_CARD_H);
+      });
+      if (!raf) paintRest();
     };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
+    cards.current.forEach((c) => c && ro.observe(c));
 
     const step = (b: Body, dt: number) => {
       if (b.drag) return;
@@ -151,11 +188,12 @@ export function ProcessFlow({ steps }: { steps: ProcessStep[] }) {
         grip[i] += ((L.active === i ? 1 : 0) - grip[i]) * Math.min(1, dt * 7);
         const g = grip[i];
 
+        const end = tips.current[i];
         const p = legPoints(i, {
           t,
           phase: PHASES[i],
           amp: AMP * (1 - 0.5 * g) * (1 + energy[i] * 2.5),
-          tip,
+          tip: { x: tip.x + end.x, y: tip.y + end.y },
           root: { x: h.x, y: h.y },
           reach: L.pointer,
           pull: pull[i],
@@ -322,7 +360,6 @@ export function ProcessFlow({ steps }: { steps: ProcessStep[] }) {
           <span className="pt-1 text-sm font-medium tracking-widest text-brand uppercase">
             Process Flow
           </span>
-          <span className="font-mono text-2xs text-body/50">SYS.INIT_00</span>
         </div>
       </div>
 
@@ -366,22 +403,19 @@ export function ProcessCard({ step, active = false }: { step: ProcessStep; activ
         backgroundImage: `linear-gradient(${step.angle}deg, rgb(18 20 20) 7%, rgb(26 32 19 / 0.946) 66%, rgb(73 100 13 / 0.648) 160%, rgb(174 248 0 / 0) 205%)`,
       }}
     >
-      <p className="flex items-start justify-between">
+      <p className="flex items-center justify-between">
         <span className="font-heading text-2xl/8 font-semibold text-brand">{step.n}</span>
-        <span className="font-mono text-2xs text-body/50">{step.tag}</span>
-      </p>
-      <h3 className="pt-0.75 font-sans text-lg/7 text-white">{step.title}</h3>
-      <p className="text-sm text-body">{step.text}</p>
-      <div className="flex justify-center pt-2">
         <Image
           src={step.icon}
           alt=""
           width={step.iconW}
           height={step.iconH}
           unoptimized
-          className="opacity-80 drop-shadow-brand transition-transform duration-500 group-hover:scale-110"
+          className="max-h-8 w-auto opacity-80 drop-shadow-brand transition-transform duration-500 motion-safe:group-hover:scale-110"
         />
-      </div>
+      </p>
+      <h3 className="pt-0.75 font-heading text-lg/7 font-medium text-white">{step.title}</h3>
+      <p className="text-sm text-body">{step.text}</p>
     </div>
   );
 }

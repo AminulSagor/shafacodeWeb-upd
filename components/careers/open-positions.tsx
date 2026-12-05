@@ -2,6 +2,8 @@ import Image from 'next/image';
 import { getJobs } from '@/actions/jobs/get-jobs';
 import JobList from './job-list';
 import DrawLine from './draw-line';
+import { mailto } from '@/data/site';
+import { Button } from '@/components/ui/button';
 
 const hiringSteps = [
   { title: 'Apply online', text: 'Submit your details through our streamlined portal.' },
@@ -12,18 +14,18 @@ const hiringSteps = [
   { title: 'Onboarding', text: "Welcome to the team. Let's build something great." },
 ];
 
-const OPEN_APPLICATION_MAIL =
-  'mailto:aminulislamsagor@shafacode.com?subject=Open%20Application';
+const OPEN_APPLICATION_MAIL = mailto('Open Application');
 
 const OpenPositions = async () => {
   const jobs = await getJobs();
   const list = jobs
     .filter((j) => j.slug && j.title)
-    .map(({ title, slug, department, type, location }) => ({
+    .map(({ title, slug, department, type, compensation, location }) => ({
       title,
       slug,
       department,
       type,
+      compensation,
       location,
     }));
 
@@ -46,7 +48,7 @@ const OpenPositions = async () => {
           <div className="text-center">
             <h2
               data-reveal
-              className="text-4xl font-semibold leading-tight tracking-tight sm:text-5xl sm:leading-18"
+              className="type-h2"
             >
               Our Hiring Process
             </h2>
@@ -120,19 +122,16 @@ const OpenPositions = async () => {
             height={30}
             className="motion-safe:animate-float"
           />
-          <h2 className="pt-2 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl md:text-6xl md:leading-17.5">
+          <h2 className="pt-2 type-h2">
             Don&apos;t See the Right Role?
           </h2>
           <p className="max-w-144 pb-4 text-lg font-light leading-7.5 text-body sm:text-xl">
             We&apos;re always looking for exceptional talent. Drop us your resume
             and let&apos;s start a conversation.
           </p>
-          <a
-            href={OPEN_APPLICATION_MAIL}
-            className="inline-flex items-center justify-center rounded-full border border-brand px-8 py-5 text-sm font-semibold uppercase tracking-wider text-brand transition-[background-color,color,box-shadow,transform] duration-300 hover:bg-brand hover:text-brand-ink hover:shadow-brand-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-surface motion-safe:hover:-translate-y-0.5 sm:px-10 sm:text-base"
-          >
-            Submit Open Application
-          </a>
+          <Button asChild variant="outline-dark" size="xl">
+            <a href={OPEN_APPLICATION_MAIL}>Submit Open Application</a>
+          </Button>
         </div>
       </section>
     </>

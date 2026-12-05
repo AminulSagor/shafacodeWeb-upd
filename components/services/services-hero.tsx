@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
-import { PillLink } from './pill-link';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 
 const delay = (ms: number) => ({ '--reveal-delay': `${ms}ms` }) as CSSProperties;
 
@@ -14,7 +15,7 @@ export function ServicesHero() {
       <div className="relative mx-auto max-w-256">
         <h1
           data-reveal
-          className="text-4xl font-medium leading-tight tracking-tighter text-zinc-200 sm:text-5xl sm:leading-12.5"
+          className="type-h1 text-zinc-200"
         >
           Services built for
           <br />
@@ -26,7 +27,7 @@ export function ServicesHero() {
         <p
           data-reveal
           style={delay(120)}
-          className="mx-auto mt-6 max-w-140 font-heading text-lg font-light leading-7 text-body/80 sm:text-xl"
+          className="mx-auto mt-6 max-w-140 type-lead"
         >
           From UI/UX design to full-scale software development, ShafaCode helps businesses
           build websites, apps, SaaS platforms, custom systems, and IoT solutions with
@@ -35,14 +36,14 @@ export function ServicesHero() {
         <div
           data-reveal
           style={delay(240)}
-          className="mt-12 flex flex-col items-center justify-center gap-4 sm:mt-16 sm:flex-row"
+          className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row"
         >
-          <PillLink href="/contact" className="w-full sm:w-auto">
-            Book a Free Consultation
-          </PillLink>
-          <PillLink href="/portfolio" variant="outline" className="w-full sm:w-auto">
-            View Our Work
-          </PillLink>
+          <Button asChild variant="brand" size="xl" className="w-full sm:w-auto">
+            <Link href="/contact">Book a Free Consultation</Link>
+          </Button>
+          <Button asChild variant="outline-dark" size="xl" className="w-full sm:w-auto">
+            <Link href="/portfolio">View Our Work</Link>
+          </Button>
         </div>
       </div>
     </section>

@@ -6,7 +6,7 @@ const PricingCta = () => {
   return (
     <section
       id="pricing"
-      className="scroll-mt-20 border-t border-brand/10 bg-gradient-to-b from-[#3c5a0a]/50 via-[#233210]/40 to-transparent px-4 py-28"
+      className="scroll-mt-20 border-t border-brand/10 bg-gradient-to-b from-[#3c5a0a]/50 via-[#233210]/40 to-transparent px-4 py-16 lg:py-20"
     >
       <div className="mx-auto max-w-3xl text-center">
         <span
@@ -16,7 +16,7 @@ const PricingCta = () => {
           <Banknote className="h-3.5 w-3.5 text-brand" />
           Pricing
         </span>
-        <h2 data-reveal className="mt-6 text-4xl font-medium sm:text-5xl">
+        <h2 data-reveal className="mt-6 type-h2">
           Need a <em className="text-brand">Budget Idea</em> Before Starting?
         </h2>
         <p
@@ -37,7 +37,7 @@ const PricingCta = () => {
         >
           <Link href="/packages">
             View Packages
-            <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+            <ArrowRight className="size-4 transition-transform duration-300 motion-safe:group-hover:translate-x-1" />
           </Link>
         </Button>
       </div>

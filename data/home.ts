@@ -9,14 +9,9 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
-// NOTE: placeholder names from the design mock. Replace with real client logos.
-export const trustedBrands = [
-  'VERTEX',
-  'QUANTUM',
-  'NEXUS',
-  'AETHER',
-  'ZENITH',
-];
+// Real clients from the portfolio, shown as plain names until we have their
+// logo files (add a logo here and render it in components/home/hero.tsx).
+export const trustedBrands = ['Chorki', 'Meghswar Courier', 'Tri Gardening'];
 
 export const services: {
   title: string;
@@ -62,16 +57,14 @@ export const services: {
   },
   {
     title: 'Professional WordPress Websites',
-    description:
-      'We design and develop fast, responsive, SEO friendly WordPress websites with easy content management.',
+    description: 'Fast, SEO friendly WordPress websites that are easy to manage.',
     cta: 'Explore WordPress Development',
     href: '/services/wordpress-development',
     icon: Globe,
   },
   {
     title: 'IoT & Embedded Systems',
-    description:
-      'Firmware, sensors, and real time monitoring dashboards for smart devices and automation.',
+    description: 'Firmware, sensors, and real time dashboards for smart devices.',
     cta: 'Explore IoT & Embedded Systems',
     href: '/services/iot-embedded-systems',
     icon: Router,
@@ -138,12 +131,12 @@ export const faqs = [
     a: 'Yes. We offer maintenance and support plans for bug fixes, updates, and new features after launch.',
   },
   {
-    q: 'Is Customer Support Available?',
+    q: 'How will we communicate during the project?',
     a: 'Our team is reachable by email, WhatsApp, and scheduled calls, and you get regular milestone updates throughout the project.',
   },
   {
-    q: 'Do You Offer A Free Trial?',
-    a: 'We offer a free consultation to scope your project. Reach out and we will suggest the best way to get started.',
+    q: 'Is the first consultation free?',
+    a: 'Yes. The first consultation is free. We use it to understand your idea and suggest a scope, timeline, and budget range, with no obligation to continue.',
   },
 ];
 

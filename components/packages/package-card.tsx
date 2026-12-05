@@ -61,10 +61,7 @@ const PackageCard = ({ pkg }: { pkg: Package }) => {
           </p>
           <p
             data-reveal="scale"
-            className={cn(
-              'mt-1 font-bold leading-none text-brand',
-              popular ? 'text-5xl sm:text-6xl' : 'text-5xl'
-            )}
+            className="mt-2 text-4xl font-bold leading-none whitespace-nowrap text-brand tabular-nums xl:text-5xl"
           >
             {pkg.price}
           </p>
@@ -95,10 +92,7 @@ const PackageCard = ({ pkg }: { pkg: Package }) => {
           asChild
           variant={popular ? 'brand' : 'outline-dark'}
           size="xl"
-          className={cn(
-            'w-full rounded-lg tracking-wide',
-            popular ? 'font-bold' : 'border-body/25 font-semibold text-zinc-200'
-          )}
+          className="w-full"
         >
           <Link href={`/contact?package=${pkg.id}`}>{pkg.cta}</Link>
         </Button>

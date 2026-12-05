@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import capitalizeWords from '@/helper/capitalized-words';
+import { Button } from '@/components/ui/button';
 
 const benefits = [
   { icon: '/careers/benefit-growth.svg', w: 12, h: 7, text: 'Clear growth path' },
@@ -21,12 +22,9 @@ const JobSidebar = ({ applyHref, department }: { applyHref: string; department: 
         <p className="text-base leading-6 text-body">
           Join our team of rigorous engineers pushing the boundaries of the web.
         </p>
-        <Link
-          href={applyHref}
-          className="flex h-12 items-center justify-center rounded-lg bg-brand px-6 font-heading text-sm font-bold uppercase tracking-wide text-brand-ink shadow-lg shadow-brand/30 transition-[transform,box-shadow] duration-300 hover:shadow-brand-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-panel motion-safe:hover:scale-105"
-        >
-          Apply now
-        </Link>
+        <Button asChild variant="brand" size="xl" className="w-full">
+          <Link href={applyHref}>Apply now</Link>
+        </Button>
       </div>
 
       <div

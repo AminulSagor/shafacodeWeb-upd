@@ -1,4 +1,4 @@
-import { getProjects } from '@/actions/projects/get-projects';
+import { getPublicProjects } from '@/actions/projects/get-public-projects';
 import CtaSection from '@/components/home/cta';
 import Faq from '@/components/home/faq';
 import HeroSection from '@/components/home/hero';
@@ -13,7 +13,7 @@ import ValueProps from '@/components/home/value-props';
 import WhyChooseUs from '@/components/home/why-choose';
 
 const Homepage = async () => {
-  const projects = await getProjects();
+  const projects = await getPublicProjects();
 
   return (
     <main>

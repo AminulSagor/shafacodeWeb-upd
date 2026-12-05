@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import * as z from 'zod';
 import { db } from '@/db/firebase-admin';
 import sendMail from '@/lib/send-mail';
+import { site } from '@/data/site';
 
 export const runtime = 'nodejs';
 
@@ -116,7 +117,7 @@ export async function POST(req: Request) {
   if (!saved && !mailed) {
     return fail(
       503,
-      'We could not submit your details right now. Please try again later or email us at aminulislamsagor@shafacode.com.'
+      `We could not submit your details right now. Please try again later or email us at ${site.email}.`
     );
   }
   return NextResponse.json({ ok: true });

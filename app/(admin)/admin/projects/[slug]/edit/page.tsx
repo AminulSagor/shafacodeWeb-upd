@@ -32,6 +32,8 @@ export default async function EditProjectPage({
           status: project.status,
           contact: project.contact,
           coverImage: project.coverImage,
+          category: project.category,
+          techStack: project.techStack,
         }}
       />
     </div>

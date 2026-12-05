@@ -29,6 +29,7 @@ import createProject from '@/actions/projects/create-project';
 import { updateProject } from '@/actions/projects/edit-project-by-id';
 import ImageField, { uploadImage, type ImageValue } from '@/components/admin/shared/image-field';
 import type { ActionResult } from '@/components/admin/shared/form-utils';
+import { projectCategories } from '@/lib/project-meta';
 import { projectSchema, type ProjectFormValues } from './schema';
 
 type Props = {
@@ -52,6 +53,8 @@ export default function ProjectForm({ id, initial }: Props) {
       status: initial?.status ?? 'in-progress',
       contact: initial?.contact ?? '',
       coverImage: initial?.coverImage ?? '',
+      category: initial?.category ?? '',
+      techStack: initial?.techStack ?? '',
     },
   });
   const submitting = form.formState.isSubmitting;
@@ -142,6 +145,52 @@ export default function ProjectForm({ id, initial }: Props) {
                     <SelectItem value="delivered">Delivered</SelectItem>
                   </SelectContent>
                 </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+
+        <div className="grid gap-6 md:grid-cols-2">
+          <FormField
+            control={form.control}
+            name="category"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Category</FormLabel>
+                <Select
+                  onValueChange={(v) => field.onChange(v === 'auto' ? '' : v)}
+                  value={field.value || 'auto'}
+                >
+                  <FormControl>
+                    <SelectTrigger className="w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    <SelectItem value="auto">Auto (from the title)</SelectItem>
+                    {projectCategories.map((c) => (
+                      <SelectItem key={c} value={c}>
+                        {c}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FormDescription>Shown on the card and used by the portfolio filter.</FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="techStack"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Tech stack (optional)</FormLabel>
+                <FormControl>
+                  <Input placeholder="Next.js, Firebase, Flutter" {...field} />
+                </FormControl>
+                <FormDescription>Comma separated, up to 8.</FormDescription>
                 <FormMessage />
               </FormItem>
             )}

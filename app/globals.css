@@ -27,8 +27,6 @@
 }
 
 @theme inline {
-  /* Headline font: loaded once in app/(marketing)/layout.tsx (swap Juana in there). */
-  --font-display: var(--font-display-face), Georgia, serif;
   --font-heading: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -158,6 +156,39 @@
       scroll-behavior: auto;
     }
   }
+}
+
+/*
+ * Heading scale: one set of sizes for every marketing page.
+ * type-display: home hero. type-h1: page heroes. type-h2: section headings.
+ * type-lead: the paragraph under a hero heading.
+ */
+@utility type-display {
+  /* --font-heading lives in @theme inline, so it is not a real CSS variable. */
+  font-family: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 500;
+  font-size: clamp(2.375rem, 1.3rem + 4.4vw, 4.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+@utility type-h1 {
+  font-family: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 500;
+  font-size: clamp(2.125rem, 1.5rem + 2.8vw, 3.5rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+@utility type-h2 {
+  font-family: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 500;
+  font-size: clamp(1.875rem, 1.4rem + 2vw, 2.75rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+@utility type-lead {
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  line-height: 1.6;
+  color: var(--color-body);
 }
 
 /* Brand button gloss (Figma: lime fill with a soft top shade). */

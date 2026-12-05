@@ -36,6 +36,7 @@ export async function updateJob(id: string, input: unknown): Promise<ActionResul
       slug: v.slug,
       department: v.department,
       type: v.type,
+      compensation: v.compensation,
       location: v.location,
       jobDescription: v.jobDescription,
       updatedAt: new Date().toISOString(),

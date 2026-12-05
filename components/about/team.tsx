@@ -66,9 +66,9 @@ const Team = () => (
       <div className="text-center">
         <h2
           data-reveal
-          className="font-heading text-3xl font-medium tracking-tight sm:text-5xl sm:leading-14.5"
+          className="type-h2"
         >
-          Meet the team behind{' '}
+          Meet the founder of{' '}
           <em className="bg-linear-to-r from-brand to-body bg-clip-text pr-1 text-transparent">
             ShafaCode
           </em>
@@ -78,8 +78,8 @@ const Team = () => (
           style={revealDelay(100)}
           className="mx-auto mt-2 max-w-190 text-base leading-7 text-body sm:text-lg sm:leading-7.5"
         >
-          A growing team of designers, developers, product thinkers, and problem solvers working
-          together to build meaningful digital products.
+          ShafaCode is led by its founder, working with a growing group of designers, developers,
+          and product thinkers to build meaningful digital products.
         </p>
       </div>
 

@@ -15,6 +15,7 @@ import {
   projectTypeOptions,
   type PackageId,
 } from '@/data/packages';
+import { mailto, site } from '@/data/site';
 import AttachmentDropzone from './attachment-dropzone';
 import { contactSchema, type ContactValues } from './contact-schema';
 
@@ -33,15 +34,22 @@ const labelClass = 'text-sm font-medium leading-3.5 tracking-wider text-zinc-200
 type FieldProps = {
   id: string;
   label: string;
+  /** Adds the * mark; pair it with `required` on the control. */
+  required?: boolean;
   error?: string;
   className?: string;
   children: ReactNode;
 };
 
-const Field = ({ id, label, error, className, children }: FieldProps) => (
+const Field = ({ id, label, required, error, className, children }: FieldProps) => (
   <div className={cn('flex flex-col gap-2', className)}>
     <label htmlFor={id} className={labelClass}>
       {label}
+      {required && (
+        <span aria-hidden className="ml-1 text-brand">
+          *
+        </span>
+      )}
     </label>
     {children}
     {error && (
@@ -95,8 +103,9 @@ const ContactForm = ({ initialPackage }: Props) => {
   });
 
   const id = (name: string) => `${uid}-${name}`;
-  const a11y = (name: keyof ContactValues) => ({
+  const a11y = (name: keyof ContactValues, required = true) => ({
     id: id(name),
+    required,
     'aria-invalid': errors[name] ? true : undefined,
     'aria-describedby': errors[name] ? `${id(name)}-error` : undefined,
   });
@@ -178,6 +187,9 @@ const ContactForm = ({ initialPackage }: Props) => {
       className="relative flex flex-col gap-8 rounded-xl border border-white/10 bg-surface p-6 shadow-2xl sm:p-10"
     >
       <h2 className="sr-only">Project details</h2>
+      <p className="-mb-4 text-sm text-body">
+        Fields marked <span className="text-brand">*</span> are required.
+      </p>
 
       {pkg && (
         <p className="-mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-brand/30 bg-brand/5 px-4 py-3 text-sm text-body">
@@ -208,7 +220,7 @@ const ContactForm = ({ initialPackage }: Props) => {
       <input type="hidden" {...register('package')} />
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field id={id('name')} label="Full Name" error={errors.name?.message}>
+        <Field id={id('name')} label="Full Name" required error={errors.name?.message}>
           <input
             {...register('name')}
             {...a11y('name')}
@@ -219,7 +231,7 @@ const ContactForm = ({ initialPackage }: Props) => {
             className={cn(fieldClass, 'h-12.25')}
           />
         </Field>
-        <Field id={id('email')} label="Email Address" error={errors.email?.message}>
+        <Field id={id('email')} label="Email Address" required error={errors.email?.message}>
           <input
             {...register('email')}
             {...a11y('email')}
@@ -231,7 +243,7 @@ const ContactForm = ({ initialPackage }: Props) => {
             className={cn(fieldClass, 'h-12.25')}
           />
         </Field>
-        <Field id={id('phone')} label="Phone / WhatsApp" error={errors.phone?.message}>
+        <Field id={id('phone')} label="Phone / WhatsApp" required error={errors.phone?.message}>
           <input
             {...register('phone')}
             {...a11y('phone')}
@@ -243,13 +255,13 @@ const ContactForm = ({ initialPackage }: Props) => {
             className={cn(fieldClass, 'h-12.25')}
           />
         </Field>
-        <Field id={id('company')} label="Company Name" error={errors.company?.message}>
+        <Field id={id('company')} label="Company Name (optional)" error={errors.company?.message}>
           <input
             {...register('company')}
-            {...a11y('company')}
+            {...a11y('company', false)}
             type="text"
             autoComplete="organization"
-            placeholder="Optional"
+            placeholder="Your company"
             disabled={isSubmitting}
             className={cn(fieldClass, 'h-12.25')}
           />
@@ -259,7 +271,7 @@ const ContactForm = ({ initialPackage }: Props) => {
       <hr className="border-white/10" />
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field id={id('projectType')} label="Project Type" error={errors.projectType?.message}>
+        <Field id={id('projectType')} label="Project Type" required error={errors.projectType?.message}>
           <div className="relative">
             <select
               {...register('projectType')}
@@ -285,7 +297,7 @@ const ContactForm = ({ initialPackage }: Props) => {
             />
           </div>
         </Field>
-        <Field id={id('budget')} label="Budget Range" error={errors.budget?.message}>
+        <Field id={id('budget')} label="Budget Range" required error={errors.budget?.message}>
           <div className="relative">
             <select
               {...register('budget')}
@@ -316,6 +328,7 @@ const ContactForm = ({ initialPackage }: Props) => {
       <Field
         id={id('description')}
         label="Project Description"
+        required
         error={errors.description?.message}
       >
         <textarea
@@ -341,14 +354,14 @@ const ContactForm = ({ initialPackage }: Props) => {
               {status.message} Your details are still here, so you can try again, or
               reach us directly at{' '}
               <a
-                href="mailto:aminulislamsagor@shafacode.com"
+                href={mailto()}
                 className="font-medium text-white underline underline-offset-4 hover:text-brand"
               >
-                aminulislamsagor@shafacode.com
+                {site.email}
               </a>{' '}
               or on{' '}
               <a
-                href="https://wa.me/8801540233587"
+                href={site.whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-medium text-white underline underline-offset-4 hover:text-brand"
@@ -365,7 +378,7 @@ const ContactForm = ({ initialPackage }: Props) => {
           variant="brand"
           size="xl"
           disabled={isSubmitting}
-          className="group h-12.25 w-full font-sans font-semibold tracking-wider"
+          className="group w-full"
         >
           {isSubmitting ? (
             <>

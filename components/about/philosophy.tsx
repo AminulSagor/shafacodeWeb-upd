@@ -19,17 +19,17 @@ const Philosophy = () => (
     <div className="mx-auto max-w-245">
       <h2
         data-reveal
-        className="font-heading text-4xl font-semibold tracking-tight sm:text-5xl sm:leading-24"
+        className="type-h2"
       >
         Our Philosophy
       </h2>
       <p
         data-reveal
         style={revealDelay(100)}
-        className="mt-4 max-w-175 text-lg font-light leading-7 text-body sm:mt-0 sm:text-xl"
+        className="mt-4 max-w-175 type-lead"
       >
         We believe successful software is built through transparency, trust,
-        and shared growth. Our work is guided by a Win Win Paradigm.
+        and shared growth. Our work is guided by a Win-Win paradigm.
       </p>
 
       <ul className="mt-11 grid gap-6 sm:grid-cols-2 sm:gap-8">

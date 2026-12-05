@@ -5,6 +5,7 @@ import { isAdmin, UNAUTHORIZED_MESSAGE } from '@/lib/auth-server';
 import { revalidateContent } from '@/app/(admin)/_lib/revalidate';
 import { projectSchema } from '@/components/admin/projects/schema';
 import { invalidResult, type ActionResult } from '@/components/admin/shared/form-utils';
+import { parseTechStack } from '@/lib/project-meta';
 
 const createProject = async (input: unknown): Promise<ActionResult<{ id: string }>> => {
   if (!(await isAdmin())) return { success: false, error: UNAUTHORIZED_MESSAGE };
@@ -23,6 +24,8 @@ const createProject = async (input: unknown): Promise<ActionResult<{ id: string 
       status: v.status,
       contactEmail: v.contact,
       coverImage: v.coverImage,
+      category: v.category,
+      techStack: parseTechStack(v.techStack),
       createdAt: now,
       updatedAt: now,
     });

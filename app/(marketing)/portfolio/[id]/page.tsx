@@ -55,7 +55,7 @@ const ProjectDetailsPage = async ({ params }: Props) => {
 
   const facts: { label: string; value: React.ReactNode }[] = [
     ...(project.client ? [{ label: "Client", value: project.client }] : []),
-    { label: "Service", value: "UI/UX & Development" },
+    { label: "Service", value: project.category },
     ...(year && !Number.isNaN(year)
       ? [{ label: "Year", value: String(year) }]
       : []),
@@ -129,7 +129,7 @@ const ProjectDetailsPage = async ({ params }: Props) => {
             <h1
               data-reveal
               style={delay(80)}
-              className="text-3xl leading-tight font-semibold tracking-tight text-zinc-100 text-balance sm:text-5xl sm:leading-tight"
+              className="type-h1 text-zinc-100 text-balance"
             >
               {project.title}
             </h1>
@@ -151,7 +151,7 @@ const ProjectDetailsPage = async ({ params }: Props) => {
                 asChild
                 variant="brand"
                 size="xl"
-                className="group px-8 tracking-widest uppercase"
+                className="group"
               >
                 <Link href="/contact">
                   Start a Similar Project
@@ -162,7 +162,6 @@ const ProjectDetailsPage = async ({ params }: Props) => {
                 asChild
                 variant="outline-dark"
                 size="xl"
-                className="px-8 tracking-widest uppercase"
               >
                 <Link href="/portfolio">View More Work</Link>
               </Button>
@@ -246,6 +245,23 @@ const ProjectDetailsPage = async ({ params }: Props) => {
               ? "ShafaCode handled this project end to end: product and UI/UX design, development, testing and deployment, with support after launch."
               : "This project is in active development. ShafaCode is handling design, development and testing in short, reviewable iterations with the client."}
           </p>
+          {project.techStack.length > 0 && (
+            <div className="mt-8">
+              <h3 className="font-sans text-sm font-medium tracking-wider text-white uppercase">
+                Tech stack
+              </h3>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {project.techStack.map((tech) => (
+                  <li
+                    key={tech}
+                    className="rounded-full border border-white/10 bg-panel px-3 py-1 text-sm text-body"
+                  >
+                    {tech}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {/* Only public web links (site, page); a client's email stays private. */}
           {contact.startsWith("http") && (
             <p className="mt-6 text-sm text-body">
