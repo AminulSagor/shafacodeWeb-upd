@@ -1,145 +1,179 @@
 'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import {
-  Calendar,
-  Home,
-  Inbox,
-  Building2,
-  Baby,
-  Image,
-  HomeIcon,
+  Briefcase,
+  ContactRound,
+  ExternalLink,
+  FileText,
+  FolderOpen,
+  Handshake,
+  Images,
+  LayoutDashboard,
+  Loader2,
+  LogOut,
+  Newspaper,
+  type LucideIcon,
 } from 'lucide-react';
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from '@/components/ui/sidebar';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import { Logo } from '@/components/shared/logo';
+import type { AdminBadgeCounts } from '@/app/(admin)/_lib/counts';
 
-const items = [
+type Item = {
+  title: string;
+  url: string;
+  icon: LucideIcon;
+  badge?: keyof AdminBadgeCounts;
+  exact?: boolean;
+};
+
+// Groups follow the Figma admin side nav (Old Design > Admin Panel).
+const groups: { label: string; items: Item[] }[] = [
   {
-    title: 'Projects',
-    url: '/admin/projects',
-    icon: Inbox,
+    label: 'Overview',
+    items: [{ title: 'Dashboard', url: '/admin', icon: LayoutDashboard, exact: true }],
   },
   {
-    title: 'Blogs',
-    url: '/admin/blogs',
-    icon: Calendar,
+    label: 'Content',
+    items: [
+      { title: 'Projects', url: '/admin/projects', icon: FolderOpen },
+      { title: 'Blogs', url: '/admin/blogs', icon: Newspaper },
+      { title: 'Media Library', url: '/admin/media', icon: Images },
+    ],
   },
   {
-    title: 'Media',
-    url: '/admin/media',
-    icon: Image,
+    label: 'Recruitment',
+    items: [
+      { title: 'Job Roles', url: '/admin/jobs', icon: Briefcase },
+      {
+        title: 'Applications',
+        url: '/admin/job-applications',
+        icon: FileText,
+        badge: 'unreadApplications',
+      },
+    ],
+  },
+  {
+    label: 'Interactions',
+    items: [
+      {
+        title: 'Contact Inquiries',
+        url: '/admin/inquiries',
+        icon: ContactRound,
+        badge: 'newInquiries',
+      },
+      { title: 'Affiliate Leads', url: '/admin/affiliate-leads', icon: Handshake },
+    ],
   },
 ];
 
-const careerItems = [
-  {
-    title: 'Jobs',
-    url: '/admin/jobs',
-    icon: Building2,
-  },
-  {
-    title: 'Job Applications',
-    url: '/admin/job-applications',
-    icon: Baby,
-  },
-];
-
-const websiteItems = [
-  {
-    title: 'Home',
-    url: '/',
-    icon: HomeIcon,
-  },
-];
-
-export function AppSidebar() {
+export function AppSidebar({ counts }: { counts: AdminBadgeCounts }) {
   const pathname = usePathname();
+  const { setOpenMobile } = useSidebar();
+  const [signingOut, setSigningOut] = useState(false);
+
+  const isActive = (item: Item) =>
+    item.exact ? pathname === item.url : pathname === item.url || pathname.startsWith(`${item.url}/`);
+
+  const signOut = async () => {
+    setSigningOut(true);
+    try {
+      await fetch('/api/login', { method: 'DELETE' });
+    } finally {
+      window.location.assign('/login');
+    }
+  };
+
   return (
     <Sidebar>
-      <SidebarHeader className="bg-slate-200 border-b border-slate-300 py-4.5">
-        <Link href="/admin" className="font-bold font-4xl">
-          Shafacode
+      <SidebarHeader className="border-b border-slate-200 bg-slate-100 px-4 py-4">
+        <Link
+          href="/admin"
+          className="flex flex-col items-start gap-1 rounded focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none"
+          onClick={() => setOpenMobile(false)}
+        >
+          <Logo className="text-slate-900" />
+          <span className="pl-1 text-xs text-slate-500">Agency Admin</span>
         </Link>
       </SidebarHeader>
-      <SidebarContent className="bg-slate-200">
+      <SidebarContent className="bg-slate-100">
+        {groups.map((group) => (
+          <SidebarGroup key={group.label}>
+            <SidebarGroupLabel className="tracking-wider uppercase">{group.label}</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {group.items.map((item) => {
+                  const active = isActive(item);
+                  const badge = item.badge ? counts[item.badge] : 0;
+                  return (
+                    <SidebarMenuItem key={item.url}>
+                      <SidebarMenuButton
+                        asChild
+                        isActive={active}
+                        className="data-[active=true]:bg-white data-[active=true]:shadow-xs"
+                      >
+                        <Link
+                          href={item.url}
+                          aria-current={active ? 'page' : undefined}
+                          onClick={() => setOpenMobile(false)}
+                        >
+                          <item.icon aria-hidden />
+                          <span>{item.title}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                      {badge > 0 && (
+                        <SidebarMenuBadge
+                          className="rounded-full bg-slate-900 text-white peer-hover/menu-button:text-white peer-data-[active=true]/menu-button:text-white"
+                          aria-label={`${badge} new`}
+                        >
+                          {badge > 99 ? '99+' : badge}
+                        </SidebarMenuBadge>
+                      )}
+                    </SidebarMenuItem>
+                  );
+                })}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
         <SidebarGroup>
-          <SidebarGroupLabel>Main Menu</SidebarGroupLabel>
+          <SidebarGroupLabel className="tracking-wider uppercase">Website</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {items.map((item) => {
-                const isActive = pathname.startsWith(item.url);
-                return (
-                  <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton
-                      className={cn(isActive && 'bg-white')}
-                      asChild
-                    >
-                      <Link href={item.url}>
-                        <item.icon />
-                        <span>{item.title}</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                );
-              })}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        <SidebarGroup>
-          <SidebarGroupLabel>Careers</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {careerItems.map((item) => {
-                const isActive = pathname.startsWith(item.url);
-                return (
-                  <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton
-                      className={cn(isActive && 'bg-white')}
-                      asChild
-                    >
-                      <Link href={item.url}>
-                        <item.icon />
-                        <span>{item.title}</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                );
-              })}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        <SidebarGroup>
-          <SidebarGroupLabel>Website</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {websiteItems.map((item) => {
-                return (
-                  <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton asChild>
-                      <Link href={item.url}>
-                        <item.icon />
-                        <span>{item.title}</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                );
-              })}
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild>
+                  <a href="/" target="_blank" rel="noopener">
+                    <ExternalLink aria-hidden />
+                    <span>View website</span>
+                  </a>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+      <SidebarFooter className="border-t border-slate-200 bg-slate-100 p-4">
+        <Button className="w-full" onClick={signOut} disabled={signingOut}>
+          {signingOut ? <Loader2 className="animate-spin" aria-hidden /> : <LogOut aria-hidden />}
+          Sign out
+        </Button>
+      </SidebarFooter>
     </Sidebar>
   );
 }

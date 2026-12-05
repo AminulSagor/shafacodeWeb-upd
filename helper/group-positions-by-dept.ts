@@ -16,7 +16,7 @@ export const groupPositionsByDepartment = (openPositions: JobType[]) => {
         location: job.location,
       });
       return acc;
-    }, {} as Record<string, { department: string; jobs: any[] }>)
+    }, {} as Record<string, { department: string; jobs: Pick<JobType, 'title' | 'slug' | 'type' | 'location'>[] }>)
   );
 
   return grouped;

@@ -1,84 +1,96 @@
-import React from 'react';
-import { Button } from '../ui/button';
-import { Star } from 'lucide-react';
 import Link from 'next/link';
+import { ArrowRight, Fingerprint, MousePointer2, Tag, Zap } from 'lucide-react';
+import { Button } from '../ui/button';
+import { trustedBrands } from '@/data/home';
 
-const HeroSection = ({
-  delivered,
-  inprogress,
-}: {
-  delivered: number;
-  inprogress: number;
-}) => {
+// Floating icons sit in the gutters beside the text column (positions are
+// relative to that column), so they can never cover the headline.
+const floaters = [
+  { Icon: Zap, className: '-left-24 top-[6%] size-16', delay: '0s' },
+  { Icon: Fingerprint, className: '-left-16 top-[50%] size-12', delay: '-2s' },
+  { Icon: Tag, className: '-left-20 top-[82%] size-14', delay: '-4s' },
+];
+
+const HeroSection = () => {
   return (
-    <section className="bg-linear-to-r from-slate-800  to-slate-700">
-      <div className="max-w-6xl mx-auto py-20 px-4 sm:py-24 sm:px-6 lg:px-8">
-        <div className="text-slate-100 text-center space-y-8">
-          {/* Small label */}
-          <div className="inline-flex items-center rounded-full border border-sky-500/40 bg-slate-900/40 px-4 py-1 text-xs font-medium tracking-wide text-sky-300 backdrop-blur">
-            <span className="mr-2 h-2 w-2 rounded-full bg-emerald-500" />
-            Transparent Software Partner for Growing Teams
-          </div>
-
-          {/* Heading + description */}
-          <div className="space-y-4">
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight">
-              Empowering Innovation with{' '}
-              <span className="text-sky-400">Transparent Code</span>
-            </h1>
-            <p className="text-slate-200/80 text-sm sm:text-base leading-relaxed max-w-4xl mx-auto">
-              At <span className="font-semibold">ShafaCode</span>, we believe in
-              the <i>Win-Win Paradigm</i> — your success fuels our success. We
-              build with{' '}
-              <span className="font-semibold">full transparency</span>, so every
-              milestone and decision is clear and accountable. Backed by a{' '}
-              <span className="font-semibold">proactive work culture</span>, we
-              anticipate challenges, innovate ahead of time, and deliver
-              solutions that grow with you.
-            </p>
-          </div>
-
-          {/* CTA */}
-          <div>
-            <Button
-              asChild
-              className="inline-flex items-center justify-center gap-2
-                         w-full sm:w-auto
-                         bg-sky-600 border border-sky-700
-                         text-slate-900
-                         hover:text-slate-100 hover:bg-sky-700 hover:border-sky-800
-                         shadow-sm hover:shadow-lg
-                         hover:cursor-pointer
-                         text-sm sm:text-base md:text-lg
-                         font-semibold
-                         py-3 sm:py-3.5 md:py-6
-                         px-4 sm:px-6 md:px-8
-                         rounded-md
-                         transition-all duration-200"
+    <>
+      <section className="relative overflow-hidden bg-[radial-gradient(ellipse_80%_55%_at_50%_0%,rgba(110,170,10,0.45),transparent_70%)] pb-20 pt-40 sm:pt-48">
+        <div className="relative mx-auto max-w-5xl px-4 text-center">
+          {floaters.map(({ Icon, className, delay }, i) => (
+            <span
+              key={i}
+              aria-hidden
+              style={{ animationDelay: `${500 + i * 120}ms` }}
+              className={`absolute hidden motion-safe:animate-pop xl:block ${className}`}
             >
-              <Link href="/#contact">Let&apos;s Build Together</Link>
+              <span
+                className="grid size-full place-items-center rounded-full bg-brand/10 text-brand ring-1 ring-brand/15 motion-safe:animate-float"
+                style={{ animationDelay: delay }}
+              >
+                <Icon className="size-1/2" />
+              </span>
+            </span>
+          ))}
+          <span
+            aria-hidden
+            style={{ animationDelay: '700ms' }}
+            className="absolute top-[58%] -right-16 hidden motion-safe:animate-pop xl:block"
+          >
+            <MousePointer2 className="size-14 -rotate-20 fill-brand text-brand drop-shadow-brand motion-safe:animate-float" />
+          </span>
+
+          <h1 className="motion-safe:animate-rise type-display text-balance">
+            Transparent Software Partner{' '}
+            <span className="block">
+              for{' '}
+              <em className="bg-linear-to-r from-white to-brand bg-clip-text pr-1 text-transparent">
+                Growing Teams
+              </em>
+            </span>
+          </h1>
+          <p
+            style={{ animationDelay: '120ms' }}
+            className="mx-auto mt-5 motion-safe:animate-rise max-w-3xl type-lead"
+          >
+            ShafaCode helps growing businesses build websites, apps, SaaS platforms, custom
+            software, and IoT solutions with clear communication, transparent milestones, and
+            scalable engineering.
+          </p>
+          <div
+            style={{ animationDelay: '240ms' }}
+            className="mt-10 flex motion-safe:animate-rise flex-col items-center justify-center gap-4 sm:flex-row"
+          >
+            <Button asChild variant="brand" size="xl" className="w-full sm:w-auto">
+              <Link href="/contact">Get Free Consultation</Link>
+            </Button>
+            <Button asChild variant="outline-dark" size="xl" className="group w-full sm:w-auto">
+              <Link href="/portfolio">
+                View Our Work
+                <ArrowRight className="size-4 transition-transform duration-300 motion-safe:group-hover:translate-x-1" />
+              </Link>
             </Button>
           </div>
-
-          {/* Metrics */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8 text-sm sm:text-base text-slate-300">
-            <span>
-              <span className="font-semibold">{inprogress}</span> projects
-              ongoing
-            </span>
-            <span>
-              <span className="font-semibold">{delivered}</span> project
-              delivered
-            </span>
-            <span className="flex items-center gap-1">
-              <span className="font-semibold">5</span>
-              <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-              <span>client satisfaction</span>
-            </span>
-          </div>
         </div>
-      </div>
-    </section>
+      </section>
+
+      <section aria-label="Clients" className="border-y border-white/5 px-4 py-8">
+        <div className="mx-auto flex max-w-5xl flex-col items-center gap-5 sm:flex-row sm:justify-center sm:gap-10">
+          <p className="text-xs font-medium tracking-widest text-body uppercase">
+            Trusted by teams at
+          </p>
+          <ul className="flex flex-wrap items-center justify-center gap-x-10 gap-y-3">
+            {trustedBrands.map((brand) => (
+              <li
+                key={brand}
+                className="font-heading text-xl font-semibold tracking-tight text-white/60 sm:text-2xl"
+              >
+                {brand}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    </>
   );
 };
 

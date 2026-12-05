@@ -1,116 +1,129 @@
-import { getApplicationById } from '@/actions/job-applications/get-applications-by-id';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import Link from 'next/link';
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { Mail, Phone, FileText } from 'lucide-react';
+import { Download, Mail, Phone } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import PageHeader from '@/components/admin/shared/page-header';
+import StatusBadge from '@/components/admin/shared/status-badge';
+import ContactLink from '@/components/admin/shared/contact-link';
+import ApplicationActions from '@/components/admin/job-applications/application-actions';
+import { formatDate } from '@/components/admin/shared/form-utils';
+import { getApplicationById } from '@/actions/job-applications/get-applications-by-id';
 
-interface PageProps {
+export const metadata: Metadata = { title: 'Application details' };
+
+export default async function ApplicationDetailsPage({
+  params,
+}: {
   params: Promise<{ id: string }>;
-}
-
-export default async function ApplicationDetailsPage({ params }: PageProps) {
+}) {
   const { id } = await params;
   const app = await getApplicationById(id);
+  if (!app) notFound();
 
-  if (!app) {
-    return <div className="p-10 text-red-500">Application not found.</div>;
-  }
+  const role = app.jobTitle || app.subject.replace(/^Application for /, '');
+  const facts: [string, React.ReactNode][] = [
+    ['Role', role || 'Unknown'],
+    ['Submitted', formatDate(app.createdAt, true) || 'Unknown'],
+    ['Location', app.location || 'Not given'],
+    ['Experience', app.experience || 'Not given'],
+    ['Primary expertise', app.expertise || 'Not given'],
+    ['Portfolio', <ContactLink key="p" value={app.portfolioUrl} />],
+    ['LinkedIn', <ContactLink key="l" value={app.linkedinUrl} />],
+    ['GitHub', <ContactLink key="g" value={app.githubUrl} />],
+  ];
+  // Newer applications store the message separately; older ones only have coverLetter.
+  const letter = app.message || app.coverLetter;
+  const isPdf = /\.pdf($|\?)/i.test(app.resumeUrl);
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <h2 className="font-semibold text-3xl">Application Details</h2>
-        <Button asChild>
-          <Link href="/admin/job-applications">Go Back</Link>
-        </Button>
+    <div className="mx-auto w-full max-w-5xl space-y-6">
+      <PageHeader
+        title={app.name || 'Unnamed applicant'}
+        description={app.subject}
+        back={{ href: '/admin/job-applications', label: 'All applications' }}
+      >
+        <ApplicationActions id={app.id} name={app.name} isViewed={app.isViewed} />
+      </PageHeader>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-1">
+          <StatusBadge tone={app.isViewed ? 'green' : 'amber'}>
+            {app.isViewed ? 'Viewed' : 'Unread'}
+          </StatusBadge>
+          <div className="space-y-2 text-sm">
+            {app.email && (
+              <a
+                href={`mailto:${app.email}`}
+                className="flex items-center gap-2 break-all text-sky-700 hover:underline"
+              >
+                <Mail className="size-4 shrink-0" aria-hidden />
+                {app.email}
+              </a>
+            )}
+            {app.phone && (
+              <a
+                href={`tel:${app.phone.replace(/[^\d+]/g, '')}`}
+                className="flex items-center gap-2 text-sky-700 hover:underline"
+              >
+                <Phone className="size-4 shrink-0" aria-hidden />
+                {app.phone}
+              </a>
+            )}
+          </div>
+          <dl className="space-y-3 border-t border-slate-100 pt-4">
+            {facts.map(([label, value]) => (
+              <div key={label}>
+                <dt className="text-xs font-medium tracking-wider text-slate-500 uppercase">
+                  {label}
+                </dt>
+                <dd className="mt-0.5 text-sm break-all text-slate-900">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+
+        <div className="space-y-6 lg:col-span-2">
+          <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+            <h2 className="text-sm font-semibold text-slate-900">Cover letter</h2>
+            {letter ? (
+              <div className="prose prose-slate prose-sm mt-3 max-w-none">
+                <ReactMarkdown remarkPlugins={[remarkGfm]}>{letter}</ReactMarkdown>
+              </div>
+            ) : (
+              <p className="mt-2 text-sm text-slate-500">No cover letter.</p>
+            )}
+          </section>
+
+          <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-sm font-semibold text-slate-900">Resume</h2>
+              {app.resumeUrl && (
+                <Button asChild variant="outline" size="sm">
+                  <a href={app.resumeUrl} target="_blank" rel="noopener noreferrer">
+                    <Download aria-hidden />
+                    {app.resumeName || 'Open resume'}
+                  </a>
+                </Button>
+              )}
+            </div>
+            {app.resumeUrl && isPdf ? (
+              <iframe
+                src={app.resumeUrl}
+                title={`Resume of ${app.name}`}
+                className="mt-4 h-200 w-full rounded-md border border-slate-200"
+              />
+            ) : (
+              <p className="mt-2 text-sm text-slate-500">
+                {app.resumeUrl
+                  ? 'Preview is available for PDF files only. Use the button to download.'
+                  : 'No resume was attached.'}
+              </p>
+            )}
+          </section>
+        </div>
       </div>
-
-      <div className="space-y-4">
-        {/* Applicant Name */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Applicant Name</CardTitle>
-          </CardHeader>
-          <CardContent className="capitalize">{app.name}</CardContent>
-        </Card>
-
-        {/* Subject */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Subject</CardTitle>
-          </CardHeader>
-          <CardContent>{app.subject}</CardContent>
-        </Card>
-
-        {/* Resume */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Resume</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <a
-              href={app.resumeUrl}
-              target="_blank"
-              className="inline-flex items-center gap-2 bg-slate-800 text-white px-4 py-2 rounded-md"
-            >
-              <FileText size={16} />
-              View Resume
-            </a>
-
-            <iframe
-              src={app.resumeUrl}
-              className="w-full h-[800px] border rounded-md"
-            ></iframe>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Cover Letter */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Cover Letter</CardTitle>
-        </CardHeader>
-        <CardContent className="prose max-w-full">
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>
-            {app.coverLetter}
-          </ReactMarkdown>
-        </CardContent>
-      </Card>
-
-      {/* Email */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Email</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <a
-            href={`mailto:${app.email}`}
-            className="flex items-center gap-2 text-blue-600 underline"
-          >
-            <Mail size={16} />
-            {app.email}
-          </a>
-        </CardContent>
-      </Card>
-
-      {/* Phone */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Phone</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <a
-            href={`tel:${app.phone}`}
-            className="flex items-center gap-2 text-blue-600 underline"
-          >
-            <Phone size={16} />
-            {app.phone}
-          </a>
-        </CardContent>
-      </Card>
     </div>
   );
 }

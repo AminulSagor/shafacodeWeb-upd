@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import { Logo } from './logo';
 import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
 
@@ -16,161 +16,140 @@ import {
 } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { site } from '@/data/site';
 
 const navLinks = [
   { label: 'Home', href: '/' },
-  { label: 'Become a Partner', href: '/affiliate' },
-  { label: 'Blog', href: '/blogs' },
+  { label: 'Services', href: '/services' },
   { label: 'Portfolio', href: '/portfolio' },
+  { label: 'Packages', href: '/packages' },
   { label: 'Careers', href: '/careers' },
-  { label: 'Contact', href: '/#contact' },
+  { label: 'Blog', href: '/blogs' },
 ];
+
+const isActiveLink = (pathname: string, href: string) =>
+  href === '/'
+    ? pathname === '/'
+    : !href.includes('#') &&
+      (pathname === href || pathname.startsWith(href));
 
 export function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-800 bg-slate-950 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 p-4">
-        {/* Logo */}
-        <Link href="/" className="flex items-center gap-2">
-          <Image
-            src="/logo/logo.jpg"
-            alt="ShafaCode Logo"
-            width={48}
-            height={48}
-            className="h-12 w-auto object-contain"
-          />
-          <span className="text-lg font-semibold text-white leading-none">
-            ShafaCode
-          </span>
-        </Link>
+    // h-0 + sticky: the bar floats over the page instead of pushing content down
+    <header className="sticky top-0 z-50 h-0">
+      <div className="mx-auto max-w-6xl px-4 pt-4">
+        <div className="flex items-center justify-between gap-4 rounded-full border-t border-brand-line bg-nav px-5 py-3 shadow-nav backdrop-blur-md sm:px-6.5 lg:py-5">
+          <Link href="/" className="flex items-center" aria-label="ShafaCode home">
+            <Logo />
+          </Link>
 
-        {/* Desktop nav */}
-        <nav className="hidden flex-1 items-center justify-center md:flex">
-          <ul className="flex items-center gap-6 text-sm font-medium">
-            {navLinks.map((item) => {
-              const isActive =
-                item.href === '/'
-                  ? pathname === '/'
-                  : pathname === item.href || pathname.startsWith(item.href);
-
-              return (
-                <li key={item.href}>
+          <nav className="hidden lg:block" aria-label="Main">
+            <ul className="flex items-center gap-6 font-heading text-sm lg:gap-8 lg:text-base">
+              {navLinks.map((item) => (
+                <li key={item.label}>
                   <Link
                     href={item.href}
                     className={cn(
-                      'rounded-md px-1.5 py-1 text-slate-300 transition-colors hover:text-sky-400',
-                      isActive && 'text-sky-400 '
+                      'relative text-zinc-50 transition-colors after:absolute after:inset-x-0 after:-bottom-1 after:h-px after:origin-left after:scale-x-0 after:bg-brand after:transition-transform after:duration-300 hover:text-brand hover:after:scale-x-100',
+                      isActiveLink(pathname, item.href) && 'text-brand after:scale-x-100'
                     )}
                   >
                     {item.label}
                   </Link>
                 </li>
-              );
-            })}
-          </ul>
-        </nav>
+              ))}
+            </ul>
+          </nav>
 
-        {/* Desktop contact */}
-        <div className="hidden items-center gap-2 whitespace-nowrap text-sm md:flex">
-          <span className="font-medium text-slate-300">Call Us:</span>
-          <Link
-            href="tel:+8801540233587"
-            className="font-semibold text-sky-400 hover:text-sky-500"
+          <Button
+            asChild
+            variant="brand"
+            className="hidden h-10 px-5 lg:inline-flex"
           >
-            +8801540233587
-          </Link>
-        </div>
+            <Link href="/contact">Start a Project</Link>
+          </Button>
 
-        {/* Mobile menu */}
-        <div className="flex items-center gap-2 md:hidden">
-          <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger asChild>
-              <Button
-                variant="outline"
-                size="icon"
-                className="h-10 w-10 hover:cursor-pointer border-slate-700 bg-transparent text-slate-100 hover:bg-slate-800 hover:text-slate-50"
-                aria-label="Open menu"
+          <div className="lg:hidden">
+            <Sheet open={open} onOpenChange={setOpen}>
+              <SheetTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="h-10 w-10 border-white/15 bg-transparent text-white hover:bg-white/10 hover:text-white"
+                  aria-label="Open menu"
+                >
+                  <Menu className="h-5 w-5" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent
+                side="right"
+                className="w-80 border-white/10 bg-surface text-white [&>button]:hidden"
               >
-                <Menu className="h-5 w-5" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent
-              side="right"
-              className="w-80 border-slate-800 bg-slate-950 text-slate-100 [&>button]:hidden"
-            >
-              <SheetHeader>
-                <SheetTitle>
-                  <div className="flex justify-between">
-                    <div className="flex items-center gap-2">
-                      <Image
-                        src="/logo/logo.jpg"
-                        alt="ShafaCode Logo"
-                        width={32}
-                        height={32}
-                        className="h-8 w-auto object-contain"
-                      />
-                      <span className="text-base font-semibold text-muted">
-                        ShafaCode
-                      </span>
+                <SheetHeader>
+                  <SheetTitle>
+                    <div className="flex items-center justify-between">
+                      <Logo />
+                      <SheetClose asChild>
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          className="h-10 w-10 border-white/15 bg-transparent text-white hover:bg-white/10 hover:text-white"
+                          aria-label="Close menu"
+                        >
+                          <X className="h-5 w-5" />
+                        </Button>
+                      </SheetClose>
                     </div>
-                    <SheetClose asChild>
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        className="h-10 w-10 hover:cursor-pointer border-slate-700 bg-transparent text-slate-100 hover:bg-slate-800 hover:text-slate-50"
-                        aria-label="Open menu"
-                      >
-                        <X className="h-5 w-5" />
-                      </Button>
-                    </SheetClose>
-                  </div>
-                </SheetTitle>
+                  </SheetTitle>
 
-                <div className=" flex flex-col gap-4">
-                  <nav className="mt-4">
+                  <nav className="mt-4" aria-label="Mobile">
                     <ul className="flex flex-col gap-1 text-sm font-medium">
-                      {navLinks.map((item) => {
-                        const isActive =
-                          item.href === '/'
-                            ? pathname === '/'
-                            : pathname === item.href ||
-                              pathname.startsWith(item.href);
-
-                        return (
-                          <li key={item.href}>
-                            <Link
-                              href={item.href}
-                              onClick={() => setOpen(false)}
-                              className={cn(
-                                'block rounded-md px-3 py-2 text-slate-200 hover:bg-slate-900 hover:text-sky-400',
-                                isActive && 'bg-slate-900 text-sky-400'
-                              )}
-                            >
-                              {item.label}
-                            </Link>
-                          </li>
-                        );
-                      })}
+                      {navLinks.map((item) => (
+                        <li key={item.label}>
+                          <Link
+                            href={item.href}
+                            onClick={() => setOpen(false)}
+                            className={cn(
+                              'block rounded-lg px-3 py-3 font-heading text-lg text-slate-200 transition-colors hover:bg-white/5 hover:text-brand',
+                              isActiveLink(pathname, item.href) &&
+                                'bg-white/5 text-brand'
+                            )}
+                          >
+                            {item.label}
+                          </Link>
+                        </li>
+                      ))}
                     </ul>
                   </nav>
 
-                  <div className="border-t border-slate-800 pt-4 text-sm px-2">
-                    <p className="text-slate-300 font-medium mb-2">Call Us:</p>
-                    <Link
-                      href="tel:+8801540233587"
-                      className="font-semibold text-sky-400 hover:text-sky-500"
+                  <div className="mt-4 border-t border-white/10 px-2 pt-4 text-sm">
+                    <Button
+                      asChild
+                      variant="brand"
+                      className="h-11 w-full"
+                    >
+                      <Link href="/contact" onClick={() => setOpen(false)}>
+                        Start a Project
+                      </Link>
+                    </Button>
+                    <p className="mb-1 mt-4 font-medium text-slate-300">
+                      Call Us:
+                    </p>
+                    <a
+                      href={`tel:${site.phone}`}
+                      className="font-semibold text-brand"
                       onClick={() => setOpen(false)}
                     >
-                      +8801540233587
-                    </Link>
+                      {site.phoneDisplay}
+                    </a>
                   </div>
-                </div>
-              </SheetHeader>
-            </SheetContent>
-          </Sheet>
+                </SheetHeader>
+              </SheetContent>
+            </Sheet>
+          </div>
         </div>
       </div>
     </header>

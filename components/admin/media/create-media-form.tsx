@@ -1,125 +1,79 @@
 'use client';
 
 import { useState } from 'react';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import { Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { supabase } from '@/lib/supabase-client';
-import { Copy } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import createMedia from '@/actions/media/create-media';
+import ImageField, { uploadImage, type ImageValue } from '@/components/admin/shared/image-field';
+import CopyButton from './copy-button';
 
-const CreateMediaForm = () => {
-  const [file, setFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState<string | null>(null);
-  const [uploadedUrl, setUploadedUrl] = useState<string | null>(null);
+export default function CreateMediaForm() {
+  const router = useRouter();
+  const [image, setImage] = useState<ImageValue>({ url: '', file: null });
+  const [error, setError] = useState('');
+  const [uploadedUrl, setUploadedUrl] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selected = e.target.files?.[0] || null;
-    setFile(selected);
-    setUploadedUrl(null);
-
-    if (selected) {
-      setPreview(URL.createObjectURL(selected));
-    }
-  };
-
-  const uploadMedia = async () => {
-    if (!file) {
-      toast.error('Please select an image');
+  const upload = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    if (!image.file) {
+      setError('Choose an image to upload.');
       return;
     }
-
     setLoading(true);
-
     try {
-      const fileExt = file.name.split('.').pop() || 'jpg';
-      const fileName = `media-${Date.now()}.${fileExt}`;
-
-      const { data: uploadData, error: uploadError } = await supabase.storage
-        .from('shafacode')
-        .upload(fileName, file);
-
-      if (uploadError) {
-        throw new Error(uploadError.message);
-      }
-
-      const {
-        data: { publicUrl },
-      } = supabase.storage.from('shafacode').getPublicUrl(fileName);
-
-      const response = await createMedia({ url: publicUrl });
-
-      if (!response?.success) {
-        throw new Error('Failed to save media info');
-      }
-
-      toast.success('Uploaded!');
-      setUploadedUrl(publicUrl);
-    } catch (error) {
-      console.error('Upload Error:', error);
-      toast.error(
-        error instanceof Error ? error.message : 'Something went wrong'
-      );
+      const url = await uploadImage(image.file, 'media');
+      const result = await createMedia({ url });
+      if (!result.success) throw new Error(result.error);
+      setUploadedUrl(url);
+      setImage({ url: '', file: null });
+      toast.success('Uploaded to the media library.');
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Upload failed. Please try again.');
     } finally {
       setLoading(false);
     }
   };
 
-  const copyToClipboard = () => {
-    if (!uploadedUrl) return;
-    navigator.clipboard.writeText(uploadedUrl);
-    toast.success('Copied URL!');
-  };
-
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Upload Media</CardTitle>
-      </CardHeader>
+    <form
+      onSubmit={upload}
+      className="space-y-6 rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
+      noValidate
+    >
+      <ImageField
+        label="Image"
+        value={image}
+        onChange={(next) => {
+          setImage(next);
+          setError('');
+        }}
+        error={error}
+        hint="JPG, PNG, WebP, GIF or AVIF, up to 5MB."
+      />
+      <Button type="submit" disabled={loading}>
+        {loading && <Loader2 className="animate-spin" aria-hidden />}
+        {loading ? 'Uploading...' : 'Upload image'}
+      </Button>
 
-      <CardContent className="space-y-6">
-        {/* File Upload Input */}
-        <div className="space-y-2">
-          <Label>Select Image</Label>
-          <Input type="file" accept="image/*" onChange={handleFileChange} />
-        </div>
-
-        {/* Preview */}
-        {preview && (
-          <div className=" relative max-w-lg aspect-video border rounded-md overflow-hidden">
-            <Image
-              src={preview}
-              alt="Preview"
-              fill
-              className="object-cover w-full h-64"
+      {uploadedUrl && (
+        <div className="space-y-2 border-t border-slate-100 pt-6">
+          <p className="text-sm font-medium text-slate-900">Public URL</p>
+          <div className="flex items-center gap-2">
+            <input
+              value={uploadedUrl}
+              readOnly
+              aria-label="Public URL"
+              className="h-9 min-w-0 flex-1 rounded-md border border-slate-200 bg-slate-50 px-3 text-sm text-slate-700"
             />
+            <CopyButton text={uploadedUrl} />
           </div>
-        )}
-
-        {/* Upload Button */}
-        <Button onClick={uploadMedia} disabled={loading}>
-          {loading ? 'Uploading...' : 'Upload Image'}
-        </Button>
-
-        {/* Uploaded URL */}
-        {uploadedUrl && (
-          <div className="space-y-2">
-            <Label>Public URL</Label>
-            <div className="flex items-center gap-2">
-              <Input value={uploadedUrl} readOnly className="flex-1" />
-              <Button size="icon" variant="secondary" onClick={copyToClipboard}>
-                <Copy size={18} />
-              </Button>
-            </div>
-          </div>
-        )}
-      </CardContent>
-    </Card>
+        </div>
+      )}
+    </form>
   );
-};
-
-export default CreateMediaForm;
+}

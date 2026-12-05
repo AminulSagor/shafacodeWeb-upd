@@ -1,44 +1,35 @@
-import { getJobById } from '@/actions/jobs/get-job-by-id';
-import EditJobForm from '@/components/admin/jobs/edit-job-form';
-import { Button } from '@/components/ui/button';
-import Link from 'next/link';
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import PageHeader from '@/components/admin/shared/page-header';
+import JobForm from '@/components/admin/jobs/job-form';
+import { getJob } from '@/app/(admin)/_lib/queries';
 
-const EditJobPage = async ({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) => {
-  const { slug } = await params;
-  const job = await getJobById(slug);
+export const metadata: Metadata = { title: 'Edit job' };
 
-  const id = job?.id;
-  const title = job?.title;
-  const jobDescription = job?.jobDescription;
-  const department = job?.department;
-  const type = job?.type;
-  const location = job?.location;
-  const s = job?.slug;
+export default async function EditJobPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug: id } = await params;
+  const job = await getJob(id);
+  if (!job) notFound();
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="font-semibold text-3xl">Update Jobs</h2>
-        <Button asChild>
-          <Link href="/admin/jobs">Go Back</Link>
-        </Button>
-      </div>
-
-      <EditJobForm
-        id={id!}
-        title={title}
-        jobDescription={jobDescription}
-        department={department}
-        type={type}
-        location={location}
-        slug={s}
+    <div className="mx-auto w-full max-w-6xl space-y-6">
+      <PageHeader
+        title="Edit job"
+        description={job.title}
+        back={{ href: `/admin/jobs/${job.id}`, label: 'Job details' }}
+      />
+      <JobForm
+        id={job.id}
+        initial={{
+          title: job.title,
+          slug: job.slug,
+          department: job.department,
+          type: job.type,
+          compensation: job.compensation,
+          location: job.location,
+          jobDescription: job.jobDescription,
+        }}
       />
     </div>
   );
-};
-
-export default EditJobPage;
+}

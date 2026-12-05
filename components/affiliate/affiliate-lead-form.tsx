@@ -1,248 +1,171 @@
 'use client';
-import React from 'react';
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '../ui/form';
+
+import { useId, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import { Input } from '../ui/input';
-import { Button } from '../ui/button';
-import { Textarea } from '../ui/textarea';
-import { Upload } from 'lucide-react';
-import { supabase } from '@/lib/supabase-client';
+import * as z from 'zod';
 import toast from 'react-hot-toast';
+import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 const affiliateFormSchema = z.object({
   fullName: z
     .string()
-    .min(2, { message: 'Name must be at least 2 characters.' }),
-  email: z.email({ message: 'Please enter a valid email address.' }),
-  phone: z.string().min(10, { message: 'Please enter a valid phone number.' }),
-  message: z
-    .string()
-    .min(10, { message: 'Message must be at least 10 characters.' }),
-  file: z.instanceof(File).optional().nullable(),
+    .trim()
+    .min(2, 'Please enter your full name')
+    .max(100, 'Name is too long'),
+  email: z.email('Enter a valid email address'),
+  message: z.string().trim().max(4000, 'Please keep it under 4000 characters'),
+  website: z.string().optional(),
 });
 
 type AffiliateFormType = z.infer<typeof affiliateFormSchema>;
 
+const fieldCls =
+  'w-full rounded border border-white/20 bg-surface px-4 text-base text-white placeholder:text-white/30 transition-[border-color,box-shadow] duration-200 hover:border-white/30 focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30 aria-invalid:border-red-400/70 disabled:opacity-60';
+const labelCls = 'text-sm font-medium leading-3.5 tracking-wide text-zinc-200';
+
+/** Partner signup form (Figma 1:3857). Posts to /api/affiliate-lead-mail. */
 const AffiliateLeadForm = () => {
-  const [loading, setLoading] = React.useState(false);
-  const form = useForm<AffiliateFormType>({
+  const uid = useId();
+  const id = (n: string) => `${uid}-${n}`;
+  const [status, setStatus] = useState<'idle' | 'sending' | 'done'>('idle');
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<AffiliateFormType>({
     resolver: zodResolver(affiliateFormSchema),
-    defaultValues: {
-      fullName: '',
-      email: '',
-      phone: '',
-      message: '',
-      file: null,
-    },
+    mode: 'onTouched',
+    defaultValues: { fullName: '', email: '', message: '', website: '' },
   });
 
+  const busy = status === 'sending';
+
   const onSubmit = async (data: AffiliateFormType) => {
+    setFormError(null);
+    setStatus('sending');
     try {
-      setLoading(true);
-      let fileUrl = null;
-      if (data.file) {
-        const file = data.file;
-        const fileName = `${Date.now()}-${file.name}`;
-
-        const { data: uploadData, error: uploadError } = await supabase.storage
-          .from('shafacode')
-          .upload(fileName, file);
-
-        if (uploadError) {
-          console.error('Upload error:', uploadError);
-          return;
-        }
-
-        const { data: publicUrlData } = supabase.storage
-          .from('shafacode')
-          .getPublicUrl(fileName);
-        fileUrl = publicUrlData?.publicUrl;
-      }
-      const payload = {
-        fullName: data.fullName,
-        email: data.email,
-        phone: data.phone,
-        message: data.message,
-        fileUrl,
-      };
-
-      // send mail
       const res = await fetch('/api/affiliate-lead-mail', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(data),
       });
-      // send data to firestore
-
-      if (!res.ok) {
-        toast.error('Failed to send email');
-        throw new Error('Failed to send email');
+      const json = (await res.json().catch(() => null)) as
+        | { ok: boolean; error?: string }
+        | null;
+      if (!res.ok || !json?.ok) {
+        setFormError(json?.error || 'We could not submit your details right now. Please try again.');
+        toast.error('Not sent');
+        setStatus('idle');
+        return;
       }
-      toast.success('Email sent successfully');
-      const result = await res.json();
-      form.reset({
-        fullName: '',
-        email: '',
-        phone: '',
-        message: '',
-        file: null,
-      });
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setLoading(false);
+      toast.success('Thanks, we received your details');
+      reset();
+      setStatus('done');
+    } catch {
+      setFormError('Network error. Please check your connection and try again.');
+      toast.error('Not sent');
+      setStatus('idle');
     }
   };
 
+  const err = (name: keyof AffiliateFormType) =>
+    errors[name]?.message ? (
+      <p id={id(`${name}-err`)} role="alert" className="text-sm text-red-400">
+        {String(errors[name]?.message)}
+      </p>
+    ) : null;
+  const a11y = (name: keyof AffiliateFormType) => ({
+    id: id(name),
+    disabled: busy,
+    'aria-invalid': errors[name] ? true : undefined,
+    'aria-describedby': errors[name] ? id(`${name}-err`) : undefined,
+  });
+
   return (
-    <div className="border p-4 rounded-lg border-slate-700">
-      <div>
-        <h2 className="text-xl font-semibold mb-2">Join as an affiliate</h2>
-        <p className="text-sm text-slate-400 leading-relaxed max-w-2xl">
-          Share your details and we’ll get back to you with how to track your
-          referrals and receive your 4–6% commission.
-        </p>
-      </div>
-      <div className="mt-4">
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <FormField
-              control={form.control}
-              name="fullName"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Full Name</FormLabel>
-                  <FormControl>
-                    <Input
-                      disabled={loading}
-                      placeholder="Enter your name"
-                      {...field}
-                      className="bg-slate-800 border-sky-700 focus-visible:border-sky-700 focus-visible:ring-sky-600 focus-visible:ring-2 text-slate-200"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Email</FormLabel>
-                  <FormControl>
-                    <Input
-                      disabled={loading}
-                      placeholder="Enter your email"
-                      {...field}
-                      className="bg-slate-800 border-sky-700 focus-visible:border-sky-700 focus-visible:ring-sky-600 focus-visible:ring-2 text-slate-200"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+    <div className="rounded-xl border border-white/5 bg-panel/60 px-6 pb-12 pt-10 backdrop-blur-sm sm:px-10 sm:pb-14">
+      {status === 'done' ? (
+        <div role="status" className="flex flex-col items-center gap-5 py-6 text-center">
+          <span className="grid size-16 place-items-center rounded-full border border-brand/30 bg-surface text-brand shadow-brand-glow">
+            <CheckCircle2 className="size-8" aria-hidden />
+          </span>
+          <h2 className="text-3xl font-medium">Welcome aboard</h2>
+          <p className="max-w-sm text-base leading-7 text-body">
+            Thanks for joining the network. We will email you with how to track
+            your referrals and receive your 4–6% commission.
+          </p>
+          <button
+            type="button"
+            onClick={() => setStatus('idle')}
+            className="text-sm font-medium tracking-wide text-brand underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          >
+            Submit another response
+          </button>
+        </div>
+      ) : (
+        <>
+          <div className="flex flex-col gap-2 text-center">
+            <h2 className="type-h2">
+              Join the Network
+            </h2>
+            <p className="text-base leading-6 text-body">
+              Fill out the form below to become an official partner.
+            </p>
+          </div>
+          <form
+            noValidate
+            onSubmit={handleSubmit(onSubmit)}
+            aria-busy={busy}
+            className="mt-8 flex flex-col gap-4"
+          >
+            <div aria-hidden className="sr-only">
+              <label htmlFor={id('website')}>Website</label>
+              <input id={id('website')} type="text" tabIndex={-1} autoComplete="off" {...register('website')} />
+            </div>
 
-            <FormField
-              control={form.control}
-              name="phone"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Phone</FormLabel>
-                  <FormControl>
-                    <Input
-                      disabled={loading}
-                      placeholder="Enter your phone number"
-                      {...field}
-                      className="bg-slate-800 border-sky-700 focus-visible:border-sky-700 focus-visible:ring-sky-600 focus-visible:ring-2 text-slate-200"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="flex flex-col gap-2">
+              <label htmlFor={id('fullName')} className={labelCls}>Full Name</label>
+              <input {...a11y('fullName')} {...register('fullName')} autoComplete="name" className={`${fieldCls} h-12.5`} />
+              {err('fullName')}
+            </div>
+            <div className="flex flex-col gap-2">
+              <label htmlFor={id('email')} className={labelCls}>Email Address</label>
+              <input {...a11y('email')} {...register('email')} type="email" autoComplete="email" className={`${fieldCls} h-12.5`} />
+              {err('email')}
+            </div>
+            <div className="flex flex-col gap-2">
+              <label htmlFor={id('message')} className={labelCls}>Message (Optional)</label>
+              <textarea {...a11y('message')} {...register('message')} rows={4} className={`${fieldCls} min-h-30.5 resize-y py-3`} />
+              {err('message')}
+            </div>
 
-            <FormField
-              control={form.control}
-              name="message"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Message</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      disabled={loading}
-                      placeholder="Enter your message"
-                      {...field}
-                      className="bg-slate-800 border-sky-700 focus-visible:border-sky-700 focus-visible:ring-sky-600 focus-visible:ring-2 text-slate-200"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="file"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Upload File (optional)</FormLabel>
+            {formError && (
+              <div
+                role="alert"
+                className="flex items-start gap-3 rounded border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm leading-6 text-red-200"
+              >
+                <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
+                {formError}
+              </div>
+            )}
 
-                  <FormControl>
-                    <div>
-                      <label
-                        htmlFor="file-upload"
-                        className="
-              flex items-center gap-3
-              bg-slate-800 border border-sky-700
-              hover:bg-slate-700/60 hover:border-sky-600
-              text-slate-200 cursor-pointer
-              rounded-lg p-3 transition
-            "
-                      >
-                        <Upload className="w-5 h-5 text-sky-500" />
-                        <span className="text-sm">
-                          {field.value
-                            ? field.value.name
-                            : 'Choose a file (PDF or Image)'}
-                        </span>
-                      </label>
-
-                      <input
-                        disabled={loading}
-                        id="file-upload"
-                        type="file"
-                        accept="image/*, .pdf"
-                        className="hidden"
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          field.onChange(file ?? null);
-                        }}
-                      />
-                    </div>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
+            <Button type="submit" variant="brand" size="xl" disabled={busy} className="w-full">
+              {busy ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" aria-hidden />
+                  Submitting...
+                </>
+              ) : (
+                'Submit Application'
               )}
-            />
-            <Button
-              type="submit"
-              disabled={loading}
-              className="bg-sky-600 hover:bg-sky-700 hover:cursor-pointer"
-            >
-              {loading ? 'Submitting...' : 'Submit'}
             </Button>
           </form>
-        </Form>
-      </div>
+        </>
+      )}
     </div>
   );
 };

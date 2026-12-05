@@ -1,69 +1,140 @@
-export const dynamic = "force-dynamic";
+import Image from 'next/image';
+import { getJobs } from '@/actions/jobs/get-jobs';
+import JobList from './job-list';
+import DrawLine from './draw-line';
+import { mailto } from '@/data/site';
+import { Button } from '@/components/ui/button';
 
-import { ArrowRight } from "lucide-react";
-import Link from "next/link";
-import { groupPositionsByDepartment } from "@/helper/group-positions-by-dept";
-import { getJobs } from "@/actions/jobs/get-jobs";
-import capitalizeWords from "@/helper/capitalized-words";
+const hiringSteps = [
+  { title: 'Apply online', text: 'Submit your details through our streamlined portal.' },
+  { title: 'Portfolio/CV review', text: 'Our team carefully evaluates your past work and experience.' },
+  { title: 'Short interview', text: 'A brief conversation to align on goals and cultural fit.' },
+  { title: 'Task or skill test', text: 'A practical assessment of your technical capabilities.' },
+  { title: 'Final selection', text: 'Comprehensive review and offer extension.' },
+  { title: 'Onboarding', text: "Welcome to the team. Let's build something great." },
+];
+
+const OPEN_APPLICATION_MAIL = mailto('Open Application');
 
 const OpenPositions = async () => {
   const jobs = await getJobs();
-  const positions = groupPositionsByDepartment(jobs);
+  const list = jobs
+    .filter((j) => j.slug && j.title)
+    .map(({ title, slug, department, type, compensation, location }) => ({
+      title,
+      slug,
+      department,
+      type,
+      compensation,
+      location,
+    }));
 
   return (
-    <section className="bg-slate-800 py-20 px-4">
-      <div className="max-w-6xl mx-auto space-y-14">
-        {/* Heading */}
-        <div className="text-center space-y-4">
-          <h2 className="text-3xl sm:text-4xl font-semibold text-slate-100">
-            Open Positions
+    <>
+      {/* Figma 1:3288 */}
+      <section
+        id="open-positions"
+        className="scroll-mt-24 bg-black/25 px-4 py-20 sm:px-8 lg:px-32 lg:py-30"
+      >
+        <div className="mx-auto max-w-256">
+          <JobList jobs={list} />
+        </div>
+      </section>
+
+      {/* Figma 1:3373 */}
+      <section className="relative overflow-hidden bg-surface px-4 py-20 sm:px-8 lg:py-30">
+        <div aria-hidden className="absolute inset-x-0 top-1/2 hidden h-px bg-white/5 md:block" />
+        <div className="relative mx-auto max-w-224">
+          <div className="text-center">
+            <h2
+              data-reveal
+              className="type-h2"
+            >
+              Our Hiring Process
+            </h2>
+            <p
+              data-reveal
+              style={{ '--reveal-delay': '100ms' } as React.CSSProperties}
+              className="mx-auto mt-4 max-w-144 text-base font-light leading-6 text-body"
+            >
+              A systematic, transparent journey designed to find the best fit
+              for both of us.
+            </p>
+          </div>
+
+          <ol className="relative mt-14 flex flex-col gap-12 py-8 sm:mt-20 sm:gap-16">
+            <DrawLine className="absolute inset-y-0 left-2 w-px md:left-1/2 md:-translate-x-1/2">
+              <Image src="/careers/process-line.png" alt="" fill unoptimized className="object-cover" />
+            </DrawLine>
+            {hiringSteps.map((s, i) => {
+              const left = i % 2 === 0;
+              const num = String(i + 1).padStart(2, '0');
+              return (
+                <li
+                  key={s.title}
+                  data-reveal={left ? 'left' : 'right'}
+                  style={{ '--reveal-delay': '80ms' } as React.CSSProperties}
+                  className="group relative grid items-center pl-10 md:grid-cols-2 md:pl-0"
+                >
+                  <span
+                    aria-hidden
+                    className="absolute left-2 top-2.5 size-4 -translate-x-1/2 rounded-full border-2 border-brand/50 bg-surface transition-[border-color,box-shadow] duration-500 group-hover:border-brand group-hover:shadow-brand-glow md:left-1/2 md:top-1/2 md:-translate-y-1/2"
+                  />
+                  <div
+                    className={`flex flex-col gap-2 opacity-60 transition-opacity duration-500 group-hover:opacity-100 ${
+                      left ? 'md:pr-16 md:text-right' : 'md:order-2 md:pl-16'
+                    }`}
+                  >
+                    <h3 className="text-xl font-medium leading-9 text-white sm:text-2xl">
+                      <span className="mr-3 text-brand/70 md:hidden">{num}</span>
+                      {s.title}
+                    </h3>
+                    <p className="text-base font-light leading-6 text-body">{s.text}</p>
+                  </div>
+                  <div
+                    aria-hidden
+                    className={`hidden text-6xl font-bold leading-16 text-white/5 transition-colors duration-500 group-hover:text-brand/15 md:block ${
+                      left ? 'md:pl-16' : 'md:order-1 md:pr-16 md:text-right'
+                    }`}
+                  >
+                    {num}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      </section>
+
+      {/* Figma 1:3437 */}
+      <section
+        id="open-application"
+        className="relative scroll-mt-24 bg-linear-to-t from-brand/5 via-surface/60 to-surface px-4 py-20 sm:px-8 lg:py-32"
+      >
+        <div
+          data-reveal="scale"
+          className="mx-auto flex max-w-192 flex-col items-center gap-6 rounded-3xl border border-white/10 bg-surface/40 px-6 py-14 text-center backdrop-blur-sm sm:px-24 sm:py-24"
+        >
+          <Image
+            src="/careers/mail.svg"
+            alt=""
+            width={38}
+            height={30}
+            className="motion-safe:animate-float"
+          />
+          <h2 className="pt-2 type-h2">
+            Don&apos;t See the Right Role?
           </h2>
-          <p className="text-slate-300 max-w-2xl mx-auto">
-            Explore our current job openings and find the role that fits you
-            best.
+          <p className="max-w-144 pb-4 text-lg font-light leading-7.5 text-body sm:text-xl">
+            We&apos;re always looking for exceptional talent. Drop us your resume
+            and let&apos;s start a conversation.
           </p>
+          <Button asChild variant="outline-dark" size="xl">
+            <a href={OPEN_APPLICATION_MAIL}>Submit Open Application</a>
+          </Button>
         </div>
-
-        {/* Job Sections */}
-        <div className="space-y-12">
-          {positions.length > 0 &&
-            positions.map((section, idx) => (
-              <div key={idx} className="space-y-6">
-                <h3 className="text-xl font-semibold text-slate-200 border-l-4 border-sky-400 pl-4">
-                  {capitalizeWords(section.department)}
-                </h3>
-
-                <div className="space-y-4">
-                  {section.jobs.map((job, jdx) => (
-                    <Link
-                      className="block"
-                      key={jdx}
-                      href={`/careers/${job.slug}`}
-                    >
-                      <div className="bg-slate-900/40 border border-slate-700 hover:border-sky-400/40 rounded-xl p-6 transition cursor-pointer group">
-                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                          <div>
-                            <h4 className="text-lg font-semibold text-slate-100">
-                              {job.title}
-                            </h4>
-                            <p className="text-slate-400 text-sm mt-1">
-                              {job.type} • {job.location}
-                            </p>
-                          </div>
-                          <p className="inline-flex items-center text-sky-400 font-medium text-sm group-hover:underline">
-                            View Details
-                            <ArrowRight className="w-4 h-4 ml-1" />
-                          </p>
-                        </div>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            ))}
-        </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 };
 

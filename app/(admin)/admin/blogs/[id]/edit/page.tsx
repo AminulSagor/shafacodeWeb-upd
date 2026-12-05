@@ -1,27 +1,57 @@
-import { getBlogById } from '@/actions/blogs/get-blog-by-id';
-import EditBlogsForm from '@/components/admin/blogs/edit-blogs-form';
-import { Button } from '@/components/ui/button';
+import type { Metadata } from 'next';
 import Link from 'next/link';
-import React from 'react';
+import { notFound } from 'next/navigation';
+import { ExternalLink } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import PageHeader from '@/components/admin/shared/page-header';
+import ConfirmDelete from '@/components/admin/shared/confirm-delete';
+import BlogForm from '@/components/admin/blogs/blog-form';
+import { deleteBlog } from '@/actions/blogs/delete-blog';
+import { getBlog } from '@/app/(admin)/_lib/queries';
 
-const EditBlogPage = async ({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) => {
+export const metadata: Metadata = { title: 'Edit post' };
+
+export default async function EditBlogPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const blog = await getBlogById(id);
+  const blog = await getBlog(id);
+  if (!blog) notFound();
+
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="font-semibold text-3xl">Edit Blog</h2>
-        <Button asChild>
-          <Link href="/admin/blogs">Go Back</Link>
-        </Button>
-      </div>
-      <EditBlogsForm blog={blog} />
+    <div className="mx-auto w-full max-w-6xl space-y-6">
+      <PageHeader
+        title="Edit post"
+        description={blog.title}
+        back={{ href: '/admin/blogs', label: 'All posts' }}
+      >
+        {blog.slug && (
+          <Button asChild variant="outline">
+            <Link href={`/blogs/${blog.slug}`} target="_blank" rel="noopener">
+              <ExternalLink aria-hidden />
+              View on site
+            </Link>
+          </Button>
+        )}
+        <ConfirmDelete
+          noun="post"
+          name={blog.title}
+          onConfirm={deleteBlog.bind(null, blog.id)}
+          redirectTo="/admin/blogs"
+          withLabel
+        />
+      </PageHeader>
+      <BlogForm
+        id={blog.id}
+        initial={{
+          title: blog.title,
+          slug: blog.slug,
+          category: blog.category,
+          excerpt: blog.excerpt,
+          content: blog.content,
+          author: blog.author,
+          isFeatured: blog.isFeatured,
+          coverImage: blog.coverImage,
+        }}
+      />
     </div>
   );
-};
-
-export default EditBlogPage;
+}

@@ -1,115 +1,50 @@
-import Image from 'next/image';
-import { blogs } from '@/data/blogs';
-import Link from 'next/link';
-import { getBlogs } from '@/actions/blogs/get-blogs';
+import Link from "next/link";
+import { NotebookPen } from "lucide-react";
+import { getBlogs } from "@/actions/blogs/get-blogs";
+import { Button } from "@/components/ui/button";
+import BlogBrowser from "./blog-browser";
+import { resolveCover } from "./resolve-cover";
+import { toSummary } from "./blog-utils";
 
 const BlogList = async () => {
-  // const featured = blogs.filter((b) => b.featured);
-  // const regular = blogs.filter((b) => !b.featured);
+  const posts = (await getBlogs()).filter((p) => p.slug && p.title);
 
-  const blogs = await getBlogs();
-
-  return (
-    <section className="py-14 md:py-20 bg-slate-100">
-      <div className="max-w-7xl mx-auto px-6">
-        {/* Title */}
-        <h1 className="text-3xl md:text-4xl font-semibold text-slate-900 text-center mb-12">
-          Latest From <span className="text-sky-600">Our Blog</span>
-        </h1>
-
-        {/* Featured Section */}
-        {/* {featured.length > 0 && (
-          <div className="mb-16">
-            <h2 className="text-xl font-semibold text-slate-800 mb-6">
-              Featured
-            </h2>
-
-            <div className="grid md:grid-cols-2 gap-10">
-              {featured.map((blog) => (
-                <div
-                  key={blog.id}
-                  className="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition-all"
-                >
-                  <div className="relative w-full h-64">
-                    <Image
-                      src={blog.image}
-                      alt={blog.title}
-                      fill
-                      className="object-cover"
-                    />
-                  </div>
-
-                  <div className="p-6 space-y-4">
-                    <Link
-                      href={'/blogs/' + blog.id}
-                      className="text-2xl font-semibold text-slate-900 hover:text-sky-600 transition-all duration-200 ease-in-out hover:underline"
-                    >
-                      {blog.title}
-                    </Link>
-                    <p className="text-slate-600 text-sm leading-relaxed">
-                      {blog.short}
-                    </p>
-
-                    <div className="text-sky-600 text-sm font-medium">
-                      {blog.date}
-                    </div>
-
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )} */}
-
-        {/* All Blogs Section */}
-        <div>
-          <h2 className="text-xl font-semibold text-slate-800 mb-6">
-            All Blogs
+  if (posts.length === 0) {
+    return (
+      <div className="mx-auto max-w-280 px-4 pb-32 sm:px-6">
+        <div
+          data-reveal
+          className="flex flex-col items-center rounded-xl border border-white/10 bg-panel/60 px-6 py-20 text-center"
+        >
+          <span className="grid size-14 place-items-center rounded-full border border-brand/30 bg-brand/10">
+            <NotebookPen
+              className="size-6 text-brand motion-safe:animate-float"
+              aria-hidden
+            />
+          </span>
+          <h2 className="mt-6 text-2xl font-medium text-white">
+            New articles are on the way
           </h2>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
-            {blogs.map((blog) => {
-              return (
-                <div
-                  key={blog.id}
-                  className="bg-white rounded-md shadow-md overflow-hidden hover:shadow-lg transition-all"
-                >
-                  <div className="relative w-full h-48">
-                    <Image
-                      src={blog.coverImage}
-                      alt={blog.title}
-                      fill
-                      className="object-cover"
-                    />
-                  </div>
-
-                  <div className="p-5 space-y-3">
-                    <Link
-                      href={'/blogs/' + blog.slug}
-                      className="text-lg font-semibold text-slate-900 hover:text-sky-600 transition-all duration-200 ease-in-out hover:underline line-clamp-1"
-                    >
-                      {blog.title}
-                    </Link>
-                    <p className="text-slate-600 text-sm line-clamp-1">
-                      {blog.excerpt}
-                    </p>
-
-                    <div className="text-sky-600 text-xs font-medium">
-                      {new Date(blog.updatedAt).toLocaleDateString('en-US', {
-                        day: 'numeric',
-                        month: 'long',
-                        year: 'numeric',
-                      })}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          <p className="mt-3 max-w-md text-body">
+            We are writing practical guides on building digital products. In the
+            meantime, tell us about your project.
+          </p>
+          <Button asChild variant="brand" size="xl" className="mt-8">
+            <Link href="/contact">Start a Project</Link>
+          </Button>
         </div>
       </div>
-    </section>
+    );
+  }
+
+  const summaries = await Promise.all(
+    posts.map(async (p) => ({
+      ...toSummary(p),
+      coverImage: await resolveCover(p.coverImage),
+    })),
   );
+
+  return <BlogBrowser posts={summaries} />;
 };
 
 export default BlogList;

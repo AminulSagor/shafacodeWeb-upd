@@ -1,71 +1,64 @@
+import { cache } from 'react';
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { getJobBySlug } from '@/actions/jobs/get-job-by-slug';
-import capitalizeWords from '@/helper/capitalized-words';
-import { ArrowLeft, Briefcase, MapPin, Clock } from 'lucide-react';
-import Link from 'next/link';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
+import JobHero from '@/components/careers/job-hero';
+import JobDescription from '@/components/careers/job-description';
+import JobSidebar from '@/components/careers/job-sidebar';
 
-const JobDetailsPage = async ({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) => {
+const getJob = cache(getJobBySlug);
+
+type Params = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
-  const job = await getJobBySlug(slug);
+  const job = await getJob(slug);
+  if (!job) return { title: 'Job not found' };
+  return {
+    title: `${job.title} | Careers`,
+    description: `${job.title} at ShafaCode: ${[job.type, job.location].filter(Boolean).join(', ')}. Apply online.`,
+    alternates: { canonical: `/careers/${job.slug}` },
+  };
+}
+
+const JobDetailsPage = async ({ params }: Params) => {
+  const { slug } = await params;
+  const job = await getJob(slug);
+  if (!job) notFound();
+
+  const applyHref = `/careers/${job.slug}/apply`;
+
   return (
-    <section className="bg-slate-900 min-h-screen py-20 px-4">
-      <div className="max-w-4xl mx-auto space-y-10">
-        {/* Back Button */}
-        <Link
-          href="/careers"
-          className="inline-flex items-center text-slate-300 hover:text-sky-400 transition"
-        >
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          Back to Careers
-        </Link>
-
-        {/* Header */}
-        <div className="space-y-4">
-          <h1 className="text-3xl sm:text-4xl font-semibold text-slate-100">
-            {job?.title}
-          </h1>
-
-          <div className="flex flex-wrap gap-4 text-slate-400 text-sm">
-            <span className="inline-flex items-center gap-1">
-              <Briefcase className="w-4 h-4 text-sky-400" />
-              {capitalizeWords(job?.department)}
-            </span>
-
-            <span className="inline-flex items-center gap-1">
-              <Clock className="w-4 h-4 text-sky-400" />
-              {job?.type}
-            </span>
-
-            <span className="inline-flex items-center gap-1">
-              <MapPin className="w-4 h-4 text-sky-400" />
-              {job?.location}
-            </span>
+    <main>
+      <JobHero
+        title={job.title}
+        department={job.department}
+        type={job.type}
+        compensation={job.compensation}
+        location={job.location}
+        applyHref={applyHref}
+      />
+      <div className="px-4 pb-24 pt-10 sm:px-8 sm:pb-30 sm:pt-14 lg:px-20">
+        <div className="mx-auto grid max-w-280 gap-6 lg:grid-cols-12">
+          <article
+            data-reveal
+            className="rounded-xl bg-panel/50 p-6 backdrop-blur-md sm:p-10 lg:col-span-8"
+          >
+            {job.jobDescription.trim() ? (
+              <JobDescription markdown={job.jobDescription} />
+            ) : (
+              <p className="text-lg text-body">
+                Full details for this role are coming soon. Apply now and we
+                will share more in the first conversation.
+              </p>
+            )}
+          </article>
+          <div className="lg:col-span-4">
+            <JobSidebar applyHref={applyHref} department={job.department} />
           </div>
         </div>
-
-        {/* Job Markdown */}
-        <div className="prose prose-invert max-w-none text-slate-300">
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>
-            {job?.jobDescription}
-          </ReactMarkdown>
-        </div>
-
-        {/* Apply Button */}
-        <div className="pt-6">
-          <Link
-            href={'/careers/' + slug + '/apply'}
-            className="inline-flex items-center justify-center bg-sky-500 hover:bg-sky-600 text-slate-900 font-semibold px-6 py-3 rounded-xl transition w-full sm:w-auto hover:cursor-pointer"
-          >
-            Apply for this role
-          </Link>
-        </div>
       </div>
-    </section>
+    </main>
   );
 };
 

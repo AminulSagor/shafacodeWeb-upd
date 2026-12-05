@@ -1,97 +1,73 @@
-import React from 'react';
-import FooterContactForm from '../footer/footer-contact-form';
-import { Button } from '../ui/button';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import { ArrowRight, Gauge, Ruler, ShieldCheck } from 'lucide-react';
+
+const trust = [
+  { icon: ShieldCheck, label: 'Your Trusted Agency' },
+  { icon: Gauge, label: 'Fast Execution' },
+  { icon: Ruler, label: 'Solid Architecture' },
+];
 
 const CtaSection = () => {
   return (
-    <section id="contact">
-      <div className="py-10 md:py-20 bg-linear-to-r from-slate-950 to-slate-800">
-        <div className="max-w-7xl mx-auto">
-          <h1 className="text-4xl font-semibold text-slate-200 text-center mb-8">
-            Contact
-          </h1>
-
-          <div className="flex flex-col md:flex-row gap-8 px-8">
-            <div className="text-slate-200 space-y-2 flex-1">
-              <p>
-                <strong>Email:&nbsp;</strong>
-                <span className="text-sky-400 text-sm">
-                  <a
-                    href="aminulislamsagor@shafacode.com"
-                    className="hover:underline"
-                  >
-                    aminulislamsagor@shafacode.com
-                  </a>
-                </span>
-              </p>
-              <p>
-                <strong>Whatsapp:&nbsp;</strong>
-                <span className="text-sky-400 text-sm">
-                  <a
-                    href="https://wa.me/8801540233587"
-                    className="hover:underline"
-                  >
-                    Chat on Whatsapp
-                  </a>
-                </span>
-              </p>
-              <p>
-                <strong>Linkedin:&nbsp;</strong>
-                <span className="text-sky-400 text-sm">
-                  <a
-                    href="https://www.linkedin.com/company/shafacodedotcom/"
-                    className="hover:underline"
-                  >
-                    Connect on Linkedin
-                  </a>
-                </span>
-              </p>
-              <p>
-                <strong>Facebook:&nbsp;</strong>
-                <span className="text-sky-400 text-sm">
-                  <a
-                    href="https://www.facebook.com/profile.php?id=61580938442647"
-                    className="hover:underline"
-                  >
-                    Follow us on Facebook
-                  </a>
-                </span>
-              </p>
-              <p>
-            <strong>Location:&nbsp;</strong>
-  <span className="text-sky-400 text-sm">
-    <a
-      href="https://www.google.com/maps/search/?api=1&query=Barishal%2C%20Swarupkathi"
-      target="_blank"
-      rel="noopener noreferrer"
-      className="hover:underline"
+    <section
+      id="contact"
+      className="scroll-mt-20 bg-[radial-gradient(ellipse_70%_60%_at_100%_100%,rgba(110,150,10,0.45),transparent_70%)] px-4 py-16 lg:py-24"
     >
-      Barishal, Swarupkathi
-    </a>
-  </span>
-               </p>
-
-
-            </div>
-            <FooterContactForm />
-          </div>
+      <div className="mx-auto max-w-4xl text-center">
+        <span
+          data-reveal="scale"
+          className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/40 px-4 py-1.5 text-xs uppercase tracking-widest text-slate-200"
+        >
+          <span className="h-2 w-2 rounded-full bg-brand" />
+          Start Your Journey
+        </span>
+        <h2 data-reveal className="mt-8 type-h1">
+          Have an Idea? Let&apos;s Build It
+          <span className="block text-brand">
+            Clearly <span className="text-white">and</span> Reliably.
+          </span>
+        </h2>
+        <p
+          data-reveal
+          style={{ '--reveal-delay': '100ms' } as React.CSSProperties}
+          className="mx-auto mt-8 max-w-xl text-body"
+        >
+          Tell us what you want to build. We will help you understand the scope, timeline, budget,
+          and best technical direction.
+        </p>
+        <div
+          data-reveal
+          style={{ '--reveal-delay': '180ms' } as React.CSSProperties}
+          className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row"
+        >
+          <Button asChild variant="brand" size="xl" className="group w-full px-7 sm:w-auto">
+            <Link href="/contact">
+              Book a Free Consultation
+              <ArrowRight className="size-4 transition-transform duration-300 motion-safe:group-hover:translate-x-1" />
+            </Link>
+          </Button>
+          <Button asChild variant="outline-dark" size="xl" className="w-full px-7 sm:w-auto">
+            <Link href="/contact?type=estimate">Request Project Estimate</Link>
+          </Button>
         </div>
-      </div>
 
-      <div className="py-10 md:py-20 bg-linear-to-r from-slate-800 to-slate-800">
-        <div className="max-w-7xl mx-auto">
-          <p className="text-slate-200 text-center text-3xl font-semibold">
-            Have an idea? Let’s build it—beautifully and reliably.
-          </p>
-          {/* <div className="flex md:flex-row flex-col gap-4 items-center justify-between px-8"> */}
-          {/* <Button
-              size={'lg'}
-              className="bg-slate-100 text-slate-900 font-semibold text-xl px-4 py-6 rounded-md hover:bg-slate-200 transition-all duration-200 ease-in-out cursor-pointer"
+        <ul className="mt-12 flex flex-wrap items-center justify-center gap-x-10 gap-y-6 text-sm text-slate-400">
+          {trust.map(({ icon: Icon, label }, i) => (
+            <li
+              key={label}
+              data-reveal
+              style={{ '--reveal-delay': `${260 + i * 90}ms` } as React.CSSProperties}
+              className="flex flex-col items-center gap-2"
             >
-              Start a Project
-            </Button> */}
-          {/* </div> */}
-        </div>
+              <Icon
+                className="size-6 text-brand/80 motion-safe:animate-float"
+                style={{ animationDelay: `${-i * 1.5}s` }}
+              />
+              {label}
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

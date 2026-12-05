@@ -1,13 +1,21 @@
 import type { Metadata } from 'next';
-import { Poppins } from 'next/font/google';
+import { Inter, Poppins } from 'next/font/google';
 import '../globals.css';
 import { Navbar } from '@/components/shared/navbar';
 import Footer from '@/components/shared/footer';
 import { Toaster } from 'react-hot-toast';
+import { RevealObserver } from '@/components/shared/reveal-observer';
 
+// Poppins for every heading, button and the nav; Inter for body text.
+// Heading sizes come from the type-* utilities in globals.css.
 const poppins = Poppins({
-  weight: ['400', '500', '600', '700'],
+  weight: ['300', '400', '500', '600', '700'],
   variable: '--font-poppins',
+  subsets: ['latin'],
+});
+
+const inter = Inter({
+  variable: '--font-inter',
   subsets: ['latin'],
 });
 
@@ -80,7 +88,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${poppins.className}  antialiased`}>
+      <body className={`${poppins.variable} ${inter.variable} bg-surface font-sans text-white antialiased`}>
+        <RevealObserver />
         <Navbar />
         {children}
         <Toaster />
