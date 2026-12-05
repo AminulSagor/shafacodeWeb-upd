@@ -17,7 +17,7 @@ export default async function EditBlogPage({ params }: { params: Promise<{ id: s
   if (!blog) notFound();
 
   return (
-    <div className="max-w-6xl space-y-6">
+    <div className="mx-auto w-full max-w-6xl space-y-6">
       <PageHeader
         title="Edit post"
         description={blog.title}

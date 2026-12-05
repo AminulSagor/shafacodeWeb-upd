@@ -38,7 +38,7 @@ export default async function ApplicationDetailsPage({
   const isPdf = /\.pdf($|\?)/i.test(app.resumeUrl);
 
   return (
-    <div className="max-w-5xl space-y-6">
+    <div className="mx-auto w-full max-w-5xl space-y-6">
       <PageHeader
         title={app.name || 'Unnamed applicant'}
         description={app.subject}

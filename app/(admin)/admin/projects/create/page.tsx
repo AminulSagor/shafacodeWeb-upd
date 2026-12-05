@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: 'Create project' };
 
 export default function CreateProjectPage() {
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="mx-auto w-full max-w-3xl space-y-6">
       <PageHeader
         title="Create project"
         back={{ href: '/admin/projects', label: 'All projects' }}

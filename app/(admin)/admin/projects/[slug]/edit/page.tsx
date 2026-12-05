@@ -16,7 +16,7 @@ export default async function EditProjectPage({
   if (!project) notFound();
 
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="mx-auto w-full max-w-3xl space-y-6">
       <PageHeader
         title="Edit project"
         description={project.title}

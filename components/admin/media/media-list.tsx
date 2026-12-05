@@ -2,6 +2,8 @@ import { ImageIcon } from 'lucide-react';
 import EmptyState from '@/components/admin/shared/empty-state';
 import { formatDate } from '@/components/admin/shared/form-utils';
 import type { MediaItem } from '@/actions/media/get-all-media';
+import { deleteMedia } from '@/actions/media/delete-media';
+import ConfirmDelete from '@/components/admin/shared/confirm-delete';
 import CopyButton from './copy-button';
 
 export default function MediaList({ media }: { media: MediaItem[] }) {
@@ -39,7 +41,15 @@ export default function MediaList({ media }: { media: MediaItem[] }) {
               </p>
               <p className="text-xs text-slate-400">{formatDate(item.createdAt) || 'No date'}</p>
             </div>
-            <CopyButton text={item.url} />
+            <div className="flex shrink-0 items-center gap-1">
+              <CopyButton text={item.url} />
+              <ConfirmDelete
+                noun="image"
+                name={item.url.split('/').pop() || ''}
+                onConfirm={deleteMedia.bind(null, item.id)}
+                extraWarning="Any page that uses its URL will stop showing it."
+              />
+            </div>
           </div>
         </li>
       ))}

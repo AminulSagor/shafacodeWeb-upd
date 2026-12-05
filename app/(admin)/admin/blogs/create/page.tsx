@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: 'Create post' };
 
 export default function CreateBlogPage() {
   return (
-    <div className="max-w-6xl space-y-6">
+    <div className="mx-auto w-full max-w-6xl space-y-6">
       <PageHeader title="Create post" back={{ href: '/admin/blogs', label: 'All posts' }} />
       <BlogForm />
     </div>

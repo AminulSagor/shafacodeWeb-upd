@@ -30,7 +30,7 @@ export default async function JobDetailsPage({ params }: { params: Promise<{ slu
   ];
 
   return (
-    <div className="max-w-4xl space-y-6">
+    <div className="mx-auto w-full max-w-4xl space-y-6">
       <PageHeader title={job.title || 'Untitled job'} back={{ href: '/admin/jobs', label: 'All jobs' }}>
         {job.slug && (
           <Button asChild variant="outline">

@@ -139,7 +139,7 @@ export function AppSidebar({ counts }: { counts: AdminBadgeCounts }) {
                       </SidebarMenuButton>
                       {badge > 0 && (
                         <SidebarMenuBadge
-                          className="rounded-full bg-slate-900 text-white peer-data-[active=true]/menu-button:text-white"
+                          className="rounded-full bg-slate-900 text-white peer-hover/menu-button:text-white peer-data-[active=true]/menu-button:text-white"
                           aria-label={`${badge} new`}
                         >
                           {badge > 99 ? '99+' : badge}

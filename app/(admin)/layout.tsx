@@ -38,7 +38,9 @@ export default async function AdminLayout({
               <SidebarTrigger aria-label="Toggle sidebar" />
               <span className="text-sm text-slate-500">ShafaCode admin</span>
             </header>
-            <main className="min-w-0 grow p-4 sm:p-6 lg:p-8">{children}</main>
+            <main className="min-w-0 grow p-4 sm:p-6 lg:p-8">
+              <div className="mx-auto w-full max-w-7xl">{children}</div>
+            </main>
           </div>
           <Toaster position="top-right" />
         </SidebarProvider>

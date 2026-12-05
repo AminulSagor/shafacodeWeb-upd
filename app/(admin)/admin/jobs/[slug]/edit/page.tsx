@@ -12,7 +12,7 @@ export default async function EditJobPage({ params }: { params: Promise<{ slug: 
   if (!job) notFound();
 
   return (
-    <div className="max-w-6xl space-y-6">
+    <div className="mx-auto w-full max-w-6xl space-y-6">
       <PageHeader
         title="Edit job"
         description={job.title}

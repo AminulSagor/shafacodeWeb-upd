@@ -32,7 +32,7 @@ export default async function InquiryDetailsPage({ params }: { params: Promise<{
   ];
 
   return (
-    <div className="max-w-5xl space-y-6">
+    <div className="mx-auto w-full max-w-5xl space-y-6">
       <PageHeader
         title={inquiry.name || 'Unnamed inquiry'}
         description={inquiry.company || undefined}
