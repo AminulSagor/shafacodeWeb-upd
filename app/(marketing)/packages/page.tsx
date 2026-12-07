@@ -1,6 +1,9 @@
 import type { CSSProperties } from 'react';
 import type { Metadata } from 'next';
+import CtaBand from '@/components/packages/cta-band';
 import PackageCard from '@/components/packages/package-card';
+import PackageCompare from '@/components/packages/package-compare';
+import PricingFaq from '@/components/packages/pricing-faq';
 import { packages } from '@/data/packages';
 import { cn } from '@/lib/utils';
 
@@ -48,6 +51,10 @@ const PackagesPage = () => (
         ))}
       </div>
     </section>
+
+    <PackageCompare />
+    <PricingFaq />
+    <CtaBand />
   </main>
 );
 

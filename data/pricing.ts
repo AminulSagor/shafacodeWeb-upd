@@ -1,6 +1,8 @@
 /**
- * Instant estimate (home "Budget Idea" section). Ported from the new design;
- * the price ranges and timelines are placeholders to confirm with the owner.
+ * Instant estimate (home "Budget Idea" section), the package comparison table
+ * and the pricing questions (packages page). Ported from the new design; the
+ * price ranges, timelines and support days are placeholders to confirm with
+ * the owner.
  */
 import type { BudgetValue, ProjectTypeValue } from './packages';
 
@@ -88,3 +90,38 @@ export function estimateToInquiry(type: ProjectTypeId, features: readonly Featur
   ].join('\n');
   return { projectType, budget, description };
 }
+
+/** true = included, false = not included, string = detail. Columns: Basic, App + Website, Premium. */
+export const packageComparison: {
+  feature: string;
+  values: [string | boolean, string | boolean, string | boolean];
+}[] = [
+  { feature: 'UI/UX design', values: ['Basic', 'Full', 'Design system'] },
+  { feature: 'Website', values: [true, true, true] },
+  { feature: 'Mobile app', values: ['Simple app', true, true] },
+  { feature: 'Admin panel', values: [false, 'Basic', 'Roles & permissions'] },
+  { feature: 'API integrations', values: [false, true, true] },
+  { feature: 'Payments', values: [false, 'Optional', true] },
+  { feature: 'Testing & QA', values: ['Basic', true, 'Automated + manual'] },
+  { feature: 'Post-launch support', values: ['14 days', '30 days', '60 days'] },
+  { feature: 'Timeline', values: ['3 to 6 weeks', '8 to 14 weeks', '12 to 24 weeks'] },
+];
+
+export const pricingFaqs = [
+  {
+    q: 'Are these fixed prices?',
+    a: 'They are starting prices. After a free consultation you get a fixed, itemised quote with milestones.',
+  },
+  {
+    q: 'Do you design and develop both?',
+    a: 'Yes. Our team covers UI/UX design, front-end, back-end, and deployment, so you work with one partner from idea to launch.',
+  },
+  {
+    q: 'Will I own the source code?',
+    a: 'Yes. Once the project is delivered and paid for, the source code and all related assets belong to you.',
+  },
+  {
+    q: 'Do you provide support after launch?',
+    a: 'Yes. We offer maintenance and support plans for bug fixes, updates, and new features after launch.',
+  },
+];
