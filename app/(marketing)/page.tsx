@@ -13,6 +13,7 @@ import Testimonials from '@/components/home/testimonials';
 import ValueProps from '@/components/home/value-props';
 import VideoStories from '@/components/home/video-stories';
 import WhyChooseUs from '@/components/home/why-choose';
+import WorkAnywhere from '@/components/home/work-anywhere';
 
 const Homepage = async () => {
   const [projects, videoStories] = await Promise.all([getPublicProjects(), getVideoStories()]);
@@ -33,6 +34,7 @@ const Homepage = async () => {
       )}
       <Faq />
       <Kickoff />
+      <WorkAnywhere />
       <CtaSection />
     </main>
   );

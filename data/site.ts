@@ -14,6 +14,8 @@ export const site = {
   linkedin: 'https://www.linkedin.com/company/shafacodedotcom/',
   linkedinHandle: '@shafacodedotcom',
   facebook: 'https://www.facebook.com/profile.php?id=61580938442647',
+  /** Team hours in Bangladesh time (the clock section on the home page). */
+  workingHours: { start: 10, end: 20, utcOffset: 6 },
 } as const;
 
 export const mailto = (subject?: string) =>
