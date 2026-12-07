@@ -3,6 +3,7 @@ import ContactHero from '@/components/contact/contact-hero';
 import ContactForm from '@/components/contact/contact-form';
 import ContactSidebar from '@/components/contact/contact-sidebar';
 import { getPackage } from '@/data/packages';
+import { estimateToInquiry, isFeatureId, isProjectTypeId } from '@/data/pricing';
 
 export const metadata: Metadata = {
   title: 'Contact',
@@ -17,8 +18,16 @@ type Props = {
 
 /** Figma: Old Design > Contact Page (1:1048). */
 const ContactPage = async ({ searchParams }: Props) => {
-  const { package: packageParam } = await searchParams;
-  const pkg = getPackage(Array.isArray(packageParam) ? packageParam[0] : packageParam);
+  const params = await searchParams;
+  const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+  const pkg = getPackage(one(params.package));
+  // "Send this scope" from the instant estimate (home page).
+  const type = one(params.type);
+  const features = (one(params.features) ?? '').split(',').filter(isFeatureId);
+  const scope =
+    !pkg && one(params.source) === 'estimator' && isProjectTypeId(type)
+      ? estimateToInquiry(type, features)
+      : undefined;
 
   return (
     <main>
@@ -29,7 +38,11 @@ const ContactPage = async ({ searchParams }: Props) => {
       >
         <div className="mx-auto grid max-w-280 items-start gap-6 lg:grid-cols-12">
           <div data-reveal className="lg:col-span-8">
-            <ContactForm key={pkg?.id ?? 'none'} initialPackage={pkg?.id} />
+            <ContactForm
+              key={pkg?.id ?? (scope ? `estimate:${type}:${features.join(',')}` : 'none')}
+              initialPackage={pkg?.id}
+              initialScope={scope}
+            />
           </div>
           <ContactSidebar />
         </div>

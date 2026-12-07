@@ -19,7 +19,11 @@ import { mailto, site } from '@/data/site';
 import AttachmentDropzone from './attachment-dropzone';
 import { contactSchema, type ContactValues } from './contact-schema';
 
-type Props = { initialPackage?: PackageId };
+type Props = {
+  initialPackage?: PackageId;
+  /** Defaults from the instant estimate ("Send this scope"). */
+  initialScope?: Pick<ContactValues, 'projectType' | 'budget' | 'description'>;
+};
 
 type Status =
   | { state: 'idle' }
@@ -61,7 +65,7 @@ const Field = ({ id, label, required, error, className, children }: FieldProps) 
 );
 
 /** Figma: Contact Page > Project Intake Form (1:1059). */
-const ContactForm = ({ initialPackage }: Props) => {
+const ContactForm = ({ initialPackage, initialScope }: Props) => {
   const uid = useId();
   const pkg = getPackage(initialPackage);
   const [files, setFiles] = useState<File[]>([]);
@@ -84,9 +88,9 @@ const ContactForm = ({ initialPackage }: Props) => {
     email: '',
     phone: '',
     company: '',
-    projectType: pkg?.projectType ?? '',
-    budget: pkg?.budget ?? '',
-    description: '',
+    projectType: pkg?.projectType ?? initialScope?.projectType ?? '',
+    budget: pkg?.budget ?? initialScope?.budget ?? '',
+    description: initialScope?.description ?? '',
     package: pkg?.id ?? '',
     website: '',
   };
@@ -136,7 +140,7 @@ const ContactForm = ({ initialPackage }: Props) => {
 
       setStatus({ state: 'success', name: values.name.split(' ')[0] });
       toast.success('Request sent. We will get back to you soon.');
-      reset({ ...defaultValues, projectType: '', budget: '', package: '' });
+      reset({ ...defaultValues, projectType: '', budget: '', description: '', package: '' });
       setFiles([]);
     } catch {
       setStatus({
