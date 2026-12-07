@@ -15,14 +15,7 @@ const CtaSection = () => {
       className="scroll-mt-20 bg-[radial-gradient(ellipse_70%_60%_at_100%_100%,rgba(110,150,10,0.45),transparent_70%)] px-4 py-20 lg:py-28"
     >
       <div className="mx-auto max-w-4xl text-center">
-        <span
-          data-reveal="scale"
-          className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/40 px-4 py-1.5 text-xs uppercase tracking-widest text-slate-200"
-        >
-          <span className="h-2 w-2 rounded-full bg-brand" />
-          Start Your Journey
-        </span>
-        <h2 data-reveal className="mt-8 type-h1">
+        <h2 data-reveal className="type-h1">
           Have an Idea? Let&apos;s Build It
           <span className="block text-brand">
             Clearly <span className="text-white">and</span> Reliably.
