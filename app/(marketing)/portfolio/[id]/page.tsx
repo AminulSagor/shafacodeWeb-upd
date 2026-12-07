@@ -119,13 +119,6 @@ const ProjectDetailsPage = async ({ params }: Props) => {
           </nav>
 
           <div className="mt-8 flex flex-col items-center gap-4 text-center">
-            <span
-              data-reveal
-              className="inline-flex items-center gap-2 rounded-full border border-white/5 bg-panel px-3 py-1 text-xs font-medium tracking-wider text-brand uppercase sm:text-sm"
-            >
-              <span className="size-2 rounded-full bg-brand motion-safe:animate-glow-pulse" />
-              {delivered ? "Case Study" : "In Development"}
-            </span>
             <h1
               data-reveal
               style={delay(80)}
