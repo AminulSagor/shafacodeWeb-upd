@@ -1,5 +1,6 @@
 import {
   Cpu,
+  Database,
   Globe,
   MonitorSmartphone,
   Radio,
@@ -10,76 +11,109 @@ import {
 import { brandIcons, type BrandIcon } from './brand-icons';
 
 /** `brand` is a real logo; `icon` is for things that have no logo (REST, sensors). */
-type Tech = { name: string } & ({ brand: BrandIcon } | { icon: LucideIcon });
+type Tech = { name: string; role: string } & ({ brand: BrandIcon } | { icon: LucideIcon });
 
-const group =
-  'rounded-2xl border border-white/10 bg-black/20 p-4 transition-colors duration-300 hover:border-white/20';
-const groupTitle =
-  'flex items-center gap-2 text-xs font-medium uppercase tracking-widest text-body';
-const mark =
-  'size-6 text-white transition-transform duration-500 motion-safe:group-hover:scale-110 motion-safe:group-hover:-rotate-6';
+type Group = { title: string; icon: LucideIcon; items: Tech[]; cols: string };
 
-const TechTile = ({ tech, i }: { tech: Tech; i: number }) => (
+const frontend: Group = {
+  title: 'Frontend & Mobile',
+  icon: MonitorSmartphone,
+  cols: 'grid-cols-2',
+  items: [
+    { name: 'React', role: 'Frontend', brand: 'react' },
+    { name: 'Next.js', role: 'Frontend', brand: 'nextjs' },
+    { name: 'TypeScript', role: 'Language', brand: 'typescript' },
+    { name: 'Flutter', role: 'Mobile', brand: 'flutter' },
+  ],
+};
+const web: Group = {
+  title: 'Web Platforms',
+  icon: Globe,
+  cols: 'grid-cols-1',
+  items: [{ name: 'WordPress', role: 'CMS', brand: 'wordpress' }],
+};
+const backend: Group = {
+  title: 'Backend & Infrastructure',
+  icon: Server,
+  cols: 'grid-cols-2',
+  items: [
+    { name: 'Node.js', role: 'Backend', brand: 'nodejs' },
+    { name: 'Laravel', role: 'Backend', brand: 'laravel' },
+    { name: 'REST API', role: 'Integration', icon: Settings2 },
+    { name: 'Firebase', role: 'Backend service', brand: 'firebase' },
+  ],
+};
+const databases: Group = {
+  title: 'Databases',
+  icon: Database,
+  cols: 'grid-cols-2',
+  items: [
+    { name: 'MongoDB', role: 'NoSQL', brand: 'mongodb' },
+    { name: 'PostgreSQL', role: 'SQL', brand: 'postgresql' },
+  ],
+};
+const hardware: Group = {
+  title: 'Hardware & IoT Ecosystem',
+  icon: Cpu,
+  cols: 'grid-cols-2 sm:grid-cols-4',
+  items: [
+    { name: 'ESP32', role: 'Microcontroller', brand: 'espressif' },
+    { name: 'Raspberry Pi', role: 'Edge computer', brand: 'raspberrypi' },
+    { name: 'MQTT', role: 'Messaging', brand: 'mqtt' },
+    { name: 'Sensor Integration', role: 'Sensors', icon: Radio },
+  ],
+};
+
+/**
+ * One technology: monochrome mark, name and role on a hairline grid. On hover
+ * the cell lights up, the mark lifts, and a glow follows the pointer.
+ */
+const Tile = ({ tech }: { tech: Tech }) => (
   <li
-    data-reveal="scale"
-    style={{ '--reveal-delay': `${i * 60}ms` } as React.CSSProperties}
-    className="group flex min-h-24 flex-col justify-between rounded-xl border border-brand/30 bg-gradient-to-b from-[#8cb82e] to-[#3b5212] p-4 transition-[box-shadow,translate,filter] duration-300 hover:shadow-brand-soft hover:brightness-110 motion-safe:hover:-translate-y-1"
+    data-spotlight
+    className="group relative -mt-px -ml-px flex flex-col gap-4 border-t border-l border-white/10 px-5 py-6 transition-colors duration-300 hover:bg-white/4 md:px-6"
   >
-    {'brand' in tech ? (
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden className={mark}>
-        <path d={brandIcons[tech.brand]} />
-      </svg>
-    ) : (
-      <tech.icon aria-hidden className={mark} />
-    )}
-    <span className="mt-4 text-xs tracking-wide text-white">{tech.name}</span>
+    <span className="grid size-10 place-items-center text-white transition-transform duration-500 ease-out motion-safe:group-hover:-translate-y-1 motion-safe:group-hover:scale-110">
+      {'brand' in tech ? (
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden className="size-8">
+          <path d={brandIcons[tech.brand]} />
+        </svg>
+      ) : (
+        <tech.icon aria-hidden strokeWidth={1.5} className="size-8" />
+      )}
+    </span>
+    <span className="flex flex-col gap-1">
+      <span className="font-heading text-base font-medium text-white">{tech.name}</span>
+      <span className="text-[11px] uppercase tracking-widest text-body/70">{tech.role}</span>
+    </span>
   </li>
 );
 
-const TechGrid = ({ items, cols }: { items: Tech[]; cols: string }) => (
-  <ul className={`mt-4 grid gap-3 ${cols}`}>
-    {items.map((t, i) => (
-      <TechTile key={t.name} tech={t} i={i} />
-    ))}
-  </ul>
+/** Category heading row, then its tiles. `divided` draws a line above it. */
+const GroupBlock = ({ group, divided }: { group: Group; divided?: boolean }) => (
+  <div className={divided ? 'border-t border-white/10' : undefined}>
+    <h3 className="flex items-center gap-2 border-b border-white/10 px-5 py-3.5 text-xs font-medium uppercase tracking-widest text-body md:px-6">
+      <group.icon className="size-3.5 text-brand" aria-hidden />
+      {group.title}
+      <span className="ml-auto tabular-nums text-body/50">
+        {String(group.items.length).padStart(2, '0')}
+      </span>
+    </h3>
+    <ul className={`grid overflow-hidden ${group.cols}`}>
+      {group.items.map((t) => (
+        <Tile key={t.name} tech={t} />
+      ))}
+    </ul>
+  </div>
 );
 
-const frontend: Tech[] = [
-  { name: 'React', brand: 'react' },
-  { name: 'Next.js', brand: 'nextjs' },
-  { name: 'TypeScript', brand: 'typescript' },
-  { name: 'Flutter', brand: 'flutter' },
-];
-const web: Tech[] = [{ name: 'WordPress', brand: 'wordpress' }];
-const backend: Tech[] = [
-  { name: 'Node.js', brand: 'nodejs' },
-  { name: 'Laravel', brand: 'laravel' },
-  { name: 'REST API', icon: Settings2 },
-  { name: 'Firebase', brand: 'firebase' },
-];
-const databases: Tech[] = [
-  { name: 'MongoDB', brand: 'mongodb' },
-  { name: 'PostgreSQL', brand: 'postgresql' },
-];
-const hardware: Tech[] = [
-  { name: 'ESP32', brand: 'espressif' },
-  { name: 'Raspberry Pi', brand: 'raspberrypi' },
-  { name: 'MQTT', brand: 'mqtt' },
-  { name: 'Sensor Integration', icon: Radio },
-];
+const panel = 'overflow-hidden rounded-2xl border border-white/10 bg-panel';
 
 const TechStack = () => {
   return (
     <section id="technologies" className="scroll-mt-20 px-4 py-16 lg:py-20">
       <div className="mx-auto max-w-3xl text-center">
-        <span
-          data-reveal="scale"
-          className="inline-flex items-center gap-2 rounded-full border border-brand/40 px-3 py-1 text-[11px] font-medium uppercase tracking-widest text-brand"
-        >
-          <span className="h-1.5 w-1.5 rounded-full bg-brand" />
-          Engineering Ecosystem
-        </span>
-        <h2 data-reveal className="mt-5 type-h2">
+        <h2 data-reveal className="type-h2">
           <em className="text-brand">Technologies</em> We Work With
         </h2>
         <p
@@ -92,36 +126,21 @@ const TechStack = () => {
         </p>
       </div>
 
-      <div className="mx-auto mt-12 grid max-w-5xl gap-6 md:grid-cols-2">
-        <div className={group}>
-          <h3 className={groupTitle}>
-            <MonitorSmartphone className="h-3.5 w-3.5 text-brand" aria-hidden />
-            Frontend &amp; Mobile
-          </h3>
-          <TechGrid items={frontend} cols="grid-cols-2" />
-          <h3 className={`${groupTitle} mt-8`}>
-            <Globe className="h-3.5 w-3.5 text-brand" aria-hidden />
-            Web Platforms
-          </h3>
-          <TechGrid items={web} cols="grid-cols-1" />
+      <div className="mx-auto mt-12 grid max-w-6xl gap-6 md:grid-cols-2">
+        <div data-reveal className={panel}>
+          <GroupBlock group={frontend} />
+          <GroupBlock group={web} divided />
         </div>
-
-        <div className={group}>
-          <h3 className={groupTitle}>
-            <Server className="h-3.5 w-3.5 text-brand" aria-hidden />
-            Backend &amp; Infrastructure
-          </h3>
-          <TechGrid items={backend} cols="grid-cols-2" />
-          <h3 className="mt-8 border-t border-white/10 pt-4 text-xs text-body">Databases</h3>
-          <TechGrid items={databases} cols="grid-cols-2" />
+        <div data-reveal style={{ '--reveal-delay': '90ms' } as React.CSSProperties} className={panel}>
+          <GroupBlock group={backend} />
+          <GroupBlock group={databases} divided />
         </div>
-
-        <div className={`${group} md:col-span-2`}>
-          <h3 className={groupTitle}>
-            <Cpu className="h-3.5 w-3.5 text-brand" aria-hidden />
-            Hardware &amp; IoT Ecosystem
-          </h3>
-          <TechGrid items={hardware} cols="grid-cols-2 sm:grid-cols-4" />
+        <div
+          data-reveal
+          style={{ '--reveal-delay': '180ms' } as React.CSSProperties}
+          className={`${panel} md:col-span-2`}
+        >
+          <GroupBlock group={hardware} />
         </div>
       </div>
     </section>
