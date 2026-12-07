@@ -3,7 +3,7 @@ import { TimezoneOverlap } from './timezone-overlap';
 /** "Working on your clock": the live time zone card from the new design. */
 const WorkAnywhere = () => {
   return (
-    <section className="px-4 py-16 lg:py-20">
+    <section className="px-4 py-20 lg:py-28">
       <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,35rem)] lg:gap-14">
         <div className="text-center lg:text-left">
           <h2 data-reveal className="type-h2">

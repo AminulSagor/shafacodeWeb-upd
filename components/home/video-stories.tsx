@@ -66,7 +66,7 @@ function Poster({ story }: { story: VideoStory }) {
 const VideoStories = ({ items }: { items: VideoStory[] }) => {
   if (!items.length) return null;
   return (
-    <section aria-labelledby="stories-title" className="px-4 py-16 lg:py-20">
+    <section aria-labelledby="stories-title" className="px-4 py-20 lg:py-28">
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-col gap-5 border-t border-white/10 pt-8 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
           <h2 id="stories-title" data-reveal className="type-h2">

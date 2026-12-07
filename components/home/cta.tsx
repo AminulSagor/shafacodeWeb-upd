@@ -12,7 +12,7 @@ const CtaSection = () => {
   return (
     <section
       id="contact"
-      className="scroll-mt-20 bg-[radial-gradient(ellipse_70%_60%_at_100%_100%,rgba(110,150,10,0.45),transparent_70%)] px-4 py-16 lg:py-24"
+      className="scroll-mt-20 bg-[radial-gradient(ellipse_70%_60%_at_100%_100%,rgba(110,150,10,0.45),transparent_70%)] px-4 py-20 lg:py-28"
     >
       <div className="mx-auto max-w-4xl text-center">
         <span

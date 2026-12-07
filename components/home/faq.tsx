@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 
 const Faq = () => {
   return (
-    <section id="faq" className="scroll-mt-20 px-4 py-16 lg:py-20">
+    <section id="faq" className="scroll-mt-20 px-4 py-20 lg:py-28">
       <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1fr_1.3fr] lg:gap-12">
         <div data-reveal="left" className="lg:sticky lg:top-32 lg:self-start">
           <h2 className="type-h2">

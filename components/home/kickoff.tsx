@@ -38,7 +38,7 @@ const Visual = ({ i }: { i: number }) => {
 
 const Kickoff = () => {
   return (
-    <section className="px-4 py-16 lg:py-20">
+    <section className="px-4 py-20 lg:py-28">
       <div className="mx-auto max-w-4xl text-center">
         <h2 data-reveal className="type-h2">
           From First Message to <em className="text-brand">Project Kickoff</em>

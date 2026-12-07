@@ -10,7 +10,7 @@ const initials = (name: string) =>
 
 const Testimonials = () => {
   return (
-    <section className="bg-gradient-to-b from-transparent via-[#1b2a0c]/60 to-transparent px-4 py-16 lg:py-20">
+    <section className="bg-gradient-to-b from-transparent via-[#1b2a0c]/60 to-transparent px-4 py-20 lg:py-28">
       <div className="mx-auto max-w-3xl text-center">
         <h2 data-reveal className="type-h2">
           What Clients Say

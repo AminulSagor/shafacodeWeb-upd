@@ -7,7 +7,7 @@ const PricingCta = () => {
   return (
     <section
       id="pricing"
-      className="scroll-mt-20 border-t border-brand/10 bg-gradient-to-b from-[#3c5a0a]/50 via-[#233210]/40 to-transparent px-4 py-16 lg:py-20"
+      className="scroll-mt-20 border-t border-brand/10 bg-gradient-to-b from-[#3c5a0a]/50 via-[#233210]/40 to-transparent px-4 py-20 lg:py-28"
     >
       <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,35rem)] lg:gap-14">
         <div className="text-center lg:text-left">
