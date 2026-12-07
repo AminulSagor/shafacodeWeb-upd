@@ -5,6 +5,7 @@ import { Navbar } from '@/components/shared/navbar';
 import Footer from '@/components/shared/footer';
 import { Toaster } from 'react-hot-toast';
 import { RevealObserver } from '@/components/shared/reveal-observer';
+import { SpotlightLayer } from '@/components/shared/spotlight-layer';
 
 // Poppins for every heading, button and the nav; Inter for body text.
 // Heading sizes come from the type-* utilities in globals.css.
@@ -90,6 +91,7 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${poppins.variable} ${inter.variable} bg-surface font-sans text-white antialiased`}>
         <RevealObserver />
+        <SpotlightLayer />
         <Navbar />
         {children}
         <Toaster />

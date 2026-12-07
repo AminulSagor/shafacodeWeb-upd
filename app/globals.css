@@ -265,6 +265,18 @@
   --animate-spin-slow: spin-slow 24s linear infinite;
   --animate-rise: rise 0.9s var(--ease-out-expo) both;
   --animate-pop: pop 0.8s var(--ease-out-expo) both;
+  --animate-bar: bar 2.6s ease-in-out infinite;
+  --animate-radar: spin 3.2s linear infinite;
+  --animate-fade-up: fade-up 0.5s var(--ease-out-expo) both;
+
+  @keyframes bar {
+    0%, 100% { transform: scaleY(1); }
+    50% { transform: scaleY(0.72); }
+  }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(0.4rem); }
+    to { opacity: 1; transform: none; }
+  }
 
   @keyframes float-y {
     0%, 100% { transform: translateY(0); }
@@ -284,6 +296,37 @@
   @keyframes pop {
     from { opacity: 0; transform: scale(0.6); }
     to { opacity: 1; transform: none; }
+  }
+}
+
+/*
+ * Pointer spotlight: a soft lime glow that follows the cursor over any
+ * element with data-spotlight (SpotlightLayer sets --mx/--my). The element
+ * needs a position (relative) and keeps its own border radius.
+ */
+[data-spotlight] {
+  isolation: isolate;
+}
+[data-spotlight]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(22rem circle at var(--mx, 50%) var(--my, 50%), rgb(174 248 0 / 0.11), transparent 60%);
+  transition: opacity 400ms var(--ease-out-expo);
+}
+/* Mouse and trackpad only: a tap would leave a stuck glow on touch screens. */
+@media (hover: hover) and (pointer: fine) {
+  [data-spotlight]:hover::after {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-spotlight]::after {
+    display: none;
   }
 }
 
