@@ -13,9 +13,11 @@ const floaters = [
 
 const HeroSection = () => {
   return (
-    <>
-      <section className="relative overflow-hidden bg-[radial-gradient(ellipse_80%_55%_at_50%_0%,rgba(110,170,10,0.45),transparent_70%)] pb-20 pt-40 sm:pt-48">
-        <div className="relative mx-auto max-w-5xl px-4 text-center">
+    // The hero and the client strip fill the first screen together, so the
+    // next section starts below the fold; the hero grows on short screens.
+    <div className="flex min-h-svh flex-col">
+      <section className="relative flex flex-1 flex-col justify-center overflow-hidden bg-[radial-gradient(ellipse_80%_55%_at_50%_0%,rgba(110,170,10,0.45),transparent_70%)] pt-32 pb-16 sm:pt-36">
+        <div className="relative mx-auto w-full max-w-5xl px-4 text-center">
           {floaters.map(({ Icon, className, delay }, i) => (
             <span
               key={i}
@@ -90,7 +92,7 @@ const HeroSection = () => {
           </ul>
         </div>
       </section>
-    </>
+    </div>
   );
 };
 
