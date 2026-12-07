@@ -1,16 +1,18 @@
 import Link from 'next/link';
-import { Logo } from './logo';
 import { Facebook, Linkedin, Mail, MapPin, Phone } from 'lucide-react';
+import { Logo } from './logo';
+import { FooterWordmark } from './footer-wordmark';
 import { mailto, site } from '@/data/site';
 
-const columns = [
+type FooterLink = { label: string; href: string };
+
+const columns: { title: string; links: FooterLink[] }[] = [
   {
     title: 'Company',
     links: [
       { label: 'About Us', href: '/about' },
       { label: 'Our Process', href: '/#process' },
       { label: 'Portfolio', href: '/portfolio' },
-      { label: 'Packages', href: '/packages' },
       { label: 'Careers', href: '/careers' },
       { label: 'Blog', href: '/blogs' },
       { label: 'Partner Program', href: '/affiliate' },
@@ -28,44 +30,80 @@ const columns = [
       { label: 'IoT Development', href: '/services/iot-embedded-systems' },
     ],
   },
+  {
+    title: 'Get Started',
+    links: [
+      { label: 'Packages & Pricing', href: '/packages' },
+      { label: 'Contact Us', href: '/contact' },
+      { label: 'Request a Quote', href: '/contact?type=estimate' },
+      { label: 'Book a Consultation', href: '/contact?type=consultation' },
+    ],
+  },
 ];
 
-const contactItem =
-  'flex items-start gap-3 rounded-sm transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60';
+const legal: FooterLink[] = [
+  { label: 'Privacy Policy', href: '/privacy-policy' },
+  { label: 'Terms of Service', href: '/terms-and-conditions' },
+  { label: 'Cookie Policy', href: '/cookie-policy' },
+];
 
+const focus = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60';
+const contactItem = `inline-flex items-start gap-2.5 rounded-sm transition-colors hover:text-white ${focus}`;
+const social = `grid size-10 place-items-center rounded-full border border-white/10 bg-white/5 text-slate-200 transition-colors hover:border-brand hover:bg-brand hover:text-brand-ink ${focus}`;
+
+/** Footer: brand and contact, three link columns, legal row, outlined wordmark. */
 const Footer = () => {
   return (
     <footer className="border-t border-white/10 bg-[#0b0d0c] text-slate-300">
-      <div className="mx-auto max-w-7xl px-6 py-14">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.2fr]">
-          <div>
-            <Link href="/" className="flex items-center" aria-label="ShafaCode home">
+      <div className="mx-auto max-w-7xl px-6 pt-16 md:pt-20">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-3 xl:grid-cols-4">
+          <div className="col-span-2 flex flex-col gap-6 md:col-span-3 xl:col-span-1 xl:pr-4">
+            <Link href="/" className={`self-start rounded-sm ${focus}`} aria-label="ShafaCode home">
               <Logo className="text-lg" />
             </Link>
-            <p className="mt-5 max-w-sm text-sm leading-relaxed">
-              ShafaCode builds high performance websites, mobile apps, SaaS
-              platforms, and custom software for growing businesses. We combine
-              clean design, transparent development, and scalable engineering
-              to turn ideas into reliable digital products.
+            <p className="max-w-sm text-sm leading-relaxed">
+              ShafaCode builds high performance websites, mobile apps, SaaS platforms, and custom
+              software for growing businesses. We combine clean design, transparent development,
+              and scalable engineering to turn ideas into reliable digital products.
             </p>
-            <div className="mt-6 flex gap-3">
+            <ul className="flex flex-col gap-3 text-sm">
+              <li>
+                <a href={mailto()} className={contactItem}>
+                  <Mail className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
+                  <span className="min-w-0 break-all">{site.email}</span>
+                </a>
+              </li>
+              <li>
+                <a href={`tel:${site.phone}`} className={contactItem}>
+                  <Phone className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
+                  {site.phoneDisplay}
+                </a>
+              </li>
+              <li>
+                <a href={site.mapUrl} target="_blank" rel="noopener noreferrer" className={contactItem}>
+                  <MapPin className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
+                  <span>{site.address} · Working with clients worldwide</span>
+                </a>
+              </li>
+            </ul>
+            <div className="flex gap-2">
               <a
                 href={site.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="ShafaCode on LinkedIn"
-                className="grid h-9 w-9 place-items-center rounded-full bg-white/5 text-slate-200 transition-colors hover:bg-brand hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
+                className={social}
               >
-                <Linkedin className="h-4 w-4" aria-hidden />
+                <Linkedin className="size-4" aria-hidden />
               </a>
               <a
                 href={site.facebook}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="ShafaCode on Facebook"
-                className="grid h-9 w-9 place-items-center rounded-full bg-white/5 text-slate-200 transition-colors hover:bg-brand hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
+                className={social}
               >
-                <Facebook className="h-4 w-4" aria-hidden />
+                <Facebook className="size-4" aria-hidden />
               </a>
             </div>
           </div>
@@ -75,12 +113,12 @@ const Footer = () => {
               <h2 className="text-xs font-semibold uppercase tracking-widest text-white">
                 {col.title}
               </h2>
-              <ul className="mt-5 space-y-3 text-sm">
+              <ul className="mt-5 flex flex-col gap-3.5 text-sm">
                 {col.links.map((link) => (
                   <li key={link.label}>
                     <Link
                       href={link.href}
-                      className="rounded-sm transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
+                      className={`rounded-sm transition-colors hover:text-brand ${focus}`}
                     >
                       {link.label}
                     </Link>
@@ -89,60 +127,22 @@ const Footer = () => {
               </ul>
             </div>
           ))}
-
-          <div>
-            <h2 className="text-xs font-semibold uppercase tracking-widest text-white">
-              Contact
-            </h2>
-            <ul className="mt-5 space-y-3 text-sm">
-              <li>
-                <a href={`tel:${site.phone}`} className={contactItem}>
-                  <Phone className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
-                  {site.phoneDisplay}
-                </a>
-              </li>
-              <li>
-                <a href={mailto()} className={contactItem}>
-                  <Mail className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
-                  <span className="min-w-0 break-all">{site.email}</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href={site.mapUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={contactItem}
-                >
-                  <MapPin className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
-                  {site.address}
-                </a>
-              </li>
-            </ul>
-            <Link
-              href="/contact"
-              className="mt-5 inline-block rounded-sm text-sm font-medium text-brand underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
-            >
-              Request a quote
-            </Link>
-          </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs sm:flex-row">
+        <div className="mt-14 flex flex-col gap-4 border-t border-white/10 py-6 text-xs sm:text-sm md:flex-row md:items-center md:justify-between">
           <p>© {new Date().getFullYear()} ShafaCode. All rights reserved.</p>
-          <div className="flex gap-6">
-            <Link href="/privacy-policy" className="hover:text-brand">
-              Privacy Policy
-            </Link>
-            <Link href="/terms-and-conditions" className="hover:text-brand">
-              Terms of Service
-            </Link>
-            <Link href="/cookie-policy" className="hover:text-brand">
-              Cookie Policy
-            </Link>
-          </div>
+          <ul className="flex flex-wrap gap-x-6 gap-y-2">
+            {legal.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className={`rounded-sm hover:text-brand ${focus}`}>
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
+      <FooterWordmark />
     </footer>
   );
 };
