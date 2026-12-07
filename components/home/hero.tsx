@@ -1,15 +1,8 @@
 import Link from 'next/link';
-import { ArrowRight, Fingerprint, MousePointer2, Tag, Zap } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Button } from '../ui/button';
 import { trustedBrands } from '@/data/home';
-
-// Floating icons sit in the gutters beside the text column (positions are
-// relative to that column), so they can never cover the headline.
-const floaters = [
-  { Icon: Zap, className: '-left-24 top-[6%] size-16', delay: '0s' },
-  { Icon: Fingerprint, className: '-left-16 top-[50%] size-12', delay: '-2s' },
-  { Icon: Tag, className: '-left-20 top-[82%] size-14', delay: '-4s' },
-];
+import { HeroFloaters } from './hero-floaters';
 
 const HeroSection = () => {
   return (
@@ -18,28 +11,7 @@ const HeroSection = () => {
     <div className="flex min-h-svh flex-col">
       <section className="relative flex flex-1 flex-col justify-center overflow-hidden bg-[radial-gradient(ellipse_80%_55%_at_50%_0%,rgba(110,170,10,0.45),transparent_70%)] pt-32 pb-16 sm:pt-36">
         <div className="relative mx-auto w-full max-w-5xl px-4 text-center">
-          {floaters.map(({ Icon, className, delay }, i) => (
-            <span
-              key={i}
-              aria-hidden
-              style={{ animationDelay: `${500 + i * 120}ms` }}
-              className={`absolute hidden motion-safe:animate-pop xl:block ${className}`}
-            >
-              <span
-                className="grid size-full place-items-center rounded-full bg-brand/10 text-brand ring-1 ring-brand/15 motion-safe:animate-float"
-                style={{ animationDelay: delay }}
-              >
-                <Icon className="size-1/2" />
-              </span>
-            </span>
-          ))}
-          <span
-            aria-hidden
-            style={{ animationDelay: '700ms' }}
-            className="absolute top-[58%] -right-16 hidden motion-safe:animate-pop xl:block"
-          >
-            <MousePointer2 className="size-14 -rotate-20 fill-brand text-brand drop-shadow-brand motion-safe:animate-float" />
-          </span>
+          <HeroFloaters />
 
           <h1 className="motion-safe:animate-rise type-display text-balance">
             Transparent Software Partner{' '}
