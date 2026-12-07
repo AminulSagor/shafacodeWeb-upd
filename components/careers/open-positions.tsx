@@ -43,7 +43,6 @@ const OpenPositions = async () => {
 
       {/* Figma 1:3373 */}
       <section className="relative overflow-hidden bg-surface px-4 py-20 sm:px-8 lg:py-30">
-        <div aria-hidden className="absolute inset-x-0 top-1/2 hidden h-px bg-white/5 md:block" />
         <div className="relative mx-auto max-w-224">
           <div className="text-center">
             <h2
