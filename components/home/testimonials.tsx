@@ -1,8 +1,5 @@
 import { Quote } from 'lucide-react';
-import { testimonials, videoStories } from '@/data/home';
-
-/** Video stories stay hidden until the client videos are ready; set to true to show them. */
-const SHOW_VIDEO_STORIES = false;
+import { testimonials } from '@/data/home';
 
 const initials = (name: string) =>
   name
@@ -52,44 +49,6 @@ const Testimonials = () => {
           </figure>
         ))}
       </div>
-
-      {SHOW_VIDEO_STORIES && (
-        <>
-          <div className="mx-auto mt-28 max-w-3xl text-center">
-            <h2 className="type-h2">
-              Video Success <span className="text-brand">Stories</span>
-            </h2>
-            <p className="mt-4 text-body">See the impact of ShafaCode engineering in action.</p>
-          </div>
-
-          <div className="mx-auto mt-12 grid max-w-6xl gap-6 md:grid-cols-3">
-            {videoStories.map((v) => (
-              <article
-                key={v.name}
-                className="overflow-hidden rounded-2xl border border-white/10 bg-panel"
-              >
-                <div className="grid h-52 place-items-center bg-black/60">
-                  <span
-                    className="grid h-12 w-12 place-items-center rounded-full bg-brand text-black shadow-[0_0_24px_var(--color-brand)]"
-                    aria-label={`Video from ${v.name}`}
-                  >
-                    <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current">
-                      <path d="M8 5v14l11-7z" />
-                    </svg>
-                  </span>
-                </div>
-                <div className="p-6">
-                  <h3 className="font-semibold">{v.name}</h3>
-                  <p className="mt-2 text-sm text-body">&ldquo;{v.quote}&rdquo;</p>
-                  <p className="mt-4 text-[10px] font-medium uppercase tracking-wider text-brand">
-                    {v.role}
-                  </p>
-                </div>
-              </article>
-            ))}
-          </div>
-        </>
-      )}
     </section>
   );
 };

@@ -1,4 +1,5 @@
 import { getPublicProjects } from '@/actions/projects/get-public-projects';
+import { getVideoStories } from '@/actions/video-stories/get-video-stories';
 import CtaSection from '@/components/home/cta';
 import Faq from '@/components/home/faq';
 import HeroSection from '@/components/home/hero';
@@ -10,10 +11,11 @@ import Process from '@/components/home/process';
 import TechStack from '@/components/home/tech-stack';
 import Testimonials from '@/components/home/testimonials';
 import ValueProps from '@/components/home/value-props';
+import VideoStories from '@/components/home/video-stories';
 import WhyChooseUs from '@/components/home/why-choose';
 
 const Homepage = async () => {
-  const projects = await getPublicProjects();
+  const [projects, videoStories] = await Promise.all([getPublicProjects(), getVideoStories()]);
 
   return (
     <main>
@@ -26,6 +28,9 @@ const Homepage = async () => {
       <TechStack />
       <PricingCta />
       <Testimonials />
+      {videoStories.enabled && (
+        <VideoStories items={videoStories.stories.filter((s) => s.name.trim())} />
+      )}
       <Faq />
       <Kickoff />
       <CtaSection />

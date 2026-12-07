@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   Briefcase,
+  Clapperboard,
   ContactRound,
   ExternalLink,
   FileText,
@@ -55,6 +56,7 @@ const groups: { label: string; items: Item[] }[] = [
       { title: 'Projects', url: '/admin/projects', icon: FolderOpen },
       { title: 'Blogs', url: '/admin/blogs', icon: Newspaper },
       { title: 'Media Library', url: '/admin/media', icon: Images },
+      { title: 'Video Stories', url: '/admin/video-stories', icon: Clapperboard },
     ],
   },
   {
