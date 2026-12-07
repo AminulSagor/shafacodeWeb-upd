@@ -49,11 +49,11 @@ const PortfolioList = ({ projects }: { projects: PublicProject[] }) => {
   return (
     <section aria-label="Projects" className="pt-16 pb-24 lg:pt-20 lg:pb-32">
       <div className="border-y border-white/5 bg-surface/80 px-4 py-4 backdrop-blur-sm sm:px-6">
-        <div className="mx-auto flex max-w-280 flex-col gap-3">
+        <div className="mx-auto flex max-w-280 flex-col gap-5">
           <div
             role="group"
             aria-label="Filter projects by status"
-            className="-m-1 flex gap-3 overflow-x-auto p-1 [scrollbar-width:none]"
+            className="-m-1 flex justify-center-safe gap-3 overflow-x-auto p-1 [scrollbar-width:none]"
           >
             {statusFilters.map((f) => {
               const on = status === f.key;
@@ -80,7 +80,7 @@ const PortfolioList = ({ projects }: { projects: PublicProject[] }) => {
             <div
               role="group"
               aria-label="Filter projects by type"
-              className="-m-1 flex gap-3 overflow-x-auto p-1 [scrollbar-width:none]"
+              className="-m-1 flex justify-center-safe gap-3 overflow-x-auto p-1 [scrollbar-width:none]"
             >
               {["all", ...categories].map((c) => {
                 const on = category === c;
